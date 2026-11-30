@@ -7,6 +7,8 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
+SITE_REVISION = '?v=t01-live'
+FILM_REVISION = '?v=t01-live'
 PROJECT_RESOURCES = {
     'Paper': ('arxiv', None),
     'Code': ('github', None),
@@ -132,12 +134,12 @@ def home():
   <div class="shell">
     <figure class="film">
       <video id="intro-media" width="1920" height="1200" autoplay muted loop playsinline preload="none" aria-hidden="true">
-        <source media="(max-width: 767px)" data-src="assets/media/intro-motion-2x-narrow.mp4" type="video/mp4">
-        <source data-src="assets/media/intro-motion-2x.mp4" type="video/mp4">
+        <source media="(max-width: 767px)" data-src="assets/media/intro-motion-2x-narrow.mp4{FILM_REVISION}" type="video/mp4">
+        <source data-src="assets/media/intro-motion-2x.mp4{FILM_REVISION}" type="video/mp4">
       </video>
       <picture id="intro-poster">
-        <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-2x-title.webp">
-        <img width="1920" height="1200" src="assets/media/intro-motion-2x-cover.webp" fetchpriority="high"
+        <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-2x-title.webp{FILM_REVISION}">
+        <img width="1920" height="1200" src="assets/media/intro-motion-2x-cover.webp{FILM_REVISION}" fetchpriority="high"
              alt="Four ScreenSpot-Efficiency recordings widen into a mosaic of benchmark interfaces. The closing frame credits OpenDataLab, Shanghai Jiao Tong University and Tsinghua University.">
       </picture>
       <button class="film-toggle" id="intro-toggle" type="button" aria-controls="intro-media"
@@ -389,7 +391,7 @@ def page(route, title, description, content):
     script = {
         '': 'home.js', 'benchmark': 'benchmark.js', 'leaderboard': 'leaderboard.js', 'samples': 'samples.js',
     }.get(route)
-    asset_version = '?v=redesign-v2'
+    asset_version = SITE_REVISION
     javascript = f'  <script type="module" src="{root}assets/{script}{asset_version}"></script>\n' if script else ''
     full_title = f'{title} · {NAME}' if route else f'Time to Ground · {NAME}'
     preload = (

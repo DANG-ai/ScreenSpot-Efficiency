@@ -237,7 +237,7 @@ def render_mosaic(layout, clips, frame_index):
 
 def end_card(mosaic_image):
     width, height = mosaic_image.size
-    field = Image.blend(Image.new('RGB', mosaic_image.size, '#FFFFFF'), mosaic_image, .08)
+    field = Image.blend(Image.new('RGB', mosaic_image.size, '#FFFFFF'), mosaic_image, .14)
     draw = ImageDraw.Draw(field)
     font_source = TTFont(ASSETS / 'fonts/mona-sans.woff2')
     font_source.flavor = None
@@ -245,7 +245,7 @@ def end_card(mosaic_image):
     font_source.save(font_data)
     font_bytes = font_data.getvalue()
 
-    def typeset(text, baseline, ink, scale, weight, stretch):
+    def sized_font(text, scale, weight, stretch):
         axes = {'wght': weight, 'wdth': stretch, 'opsz': 16}
         values = [axes.get(axis.axisTag, axis.defaultValue) for axis in font_source['fvar'].axes]
         font = ImageFont.truetype(BytesIO(font_bytes), 100)
@@ -253,21 +253,43 @@ def end_card(mosaic_image):
         _, top, _, bottom = font.getbbox(text)
         font = ImageFont.truetype(BytesIO(font_bytes), round(100 * height * scale / (bottom - top)))
         font.set_variation_by_axes(values)
-        draw.text((left, round(height * baseline)), text, font=font, fill=ink, anchor='ls')
+        return font
 
     left = round(width * .08)
-    typeset('ScreenSpot-Efficiency', .465, '#111111', .09, 640, 88)
-    typeset('Time to Ground: Can GUI Grounding Match Human Efficiency?', .53, '#5C5C5C', .03, 400, 100)
-    draw.line((left, round(height * .59), width - left, round(height * .59)), fill='#111111', width=1)
-    x, y = left, round(height * .625)
-    logo_height = round(height * .057)
-    for name in ('opendatalab', 'sjtu', 'tsinghua'):
+    title = 'ScreenSpot-Efficiency'
+    subtitle = 'Time to Ground: Can GUI Grounding Match Human Efficiency?'
+    title_font = sized_font(title, .09, 640, 88)
+    subtitle_font = sized_font(subtitle, .03, 400, 100)
+    schools = ('Shanghai Jiao Tong University', 'Tsinghua University')
+    school_font = sized_font(schools[0], .024, 520, 100)
+    title_height = title_font.getbbox(title, anchor='lt')[3]
+    subtitle_height = subtitle_font.getbbox(subtitle, anchor='lt')[3]
+    logo_height = round(height * .065)
+    title_gap = round(height * .026)
+    divider_gap = round(height * .045)
+    logo_gap = round(height * .036)
+    group_height = title_height + title_gap + subtitle_height + divider_gap + 1 + logo_gap + logo_height
+    y = (height - group_height) // 2
+    draw.text((left, y), title, font=title_font, fill='#111111', anchor='lt')
+    y += title_height + title_gap
+    draw.text((left, y), subtitle, font=subtitle_font, fill='#5C5C5C', anchor='lt')
+    y += subtitle_height + divider_gap
+    draw.line((left, y, width - left, y), fill='#111111', width=1)
+    x, y = left, y + 1 + logo_gap
+    for name, caption in zip(('opendatalab', 'sjtu', 'tsinghua'), ('', *schools), strict=True):
         with Image.open(ASSETS / f'logos/{name}.png') as original:
             logo = original.convert('RGBA')
         logo = logo.crop(logo.getchannel('A').getbbox())
         logo = logo.resize((round(logo.width * logo_height / logo.height), logo_height), Image.Resampling.LANCZOS)
         field.paste(logo, (x, y), logo)
-        x += logo.width + round(width * .028)
+        x += logo.width
+        if caption:
+            x += round(width * .013)
+            text_height = school_font.getbbox(caption, anchor='lt')[3]
+            draw.text((x, y + (logo_height - text_height) // 2), caption,
+                      font=school_font, fill='#111111', anchor='lt')
+            x += round(school_font.getlength(caption))
+        x += round(width * .028)
     return field
 
 
