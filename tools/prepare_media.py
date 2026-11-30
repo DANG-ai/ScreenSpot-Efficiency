@@ -51,9 +51,12 @@ PLATFORM = {'win': 'Windows', 'mac': 'macOS', 'ubuntu': 'Ubuntu',
             'ios': 'iOS', 'ipadOS': 'iPadOS', 'android': 'Android'}
 LANGUAGE = {'zh': 'Chinese', 'en': 'English', 'ja': 'Japanese',
             'de': 'German', 'fr': 'French'}
-MOSAIC_SIDE = 24
-OUTER_TILE_COUNTS = {'win': 316, 'mac': 92, 'ubuntu': 24,
-                     'ios': 22, 'ipadOS': 30, 'android': 28}
+WIDE_GRID = (36, 24)
+NARROW_GRID = (24, 24)
+OUTER_TILE_COUNTS = {
+    WIDE_GRID: {'win': 502, 'mac': 144, 'ubuntu': 30, 'ios': 34, 'ipadOS': 47, 'android': 43},
+    NARROW_GRID: {'win': 316, 'mac': 92, 'ubuntu': 24, 'ios': 22, 'ipadOS': 30, 'android': 28},
+}
 
 
 def windows(record):
@@ -100,7 +103,7 @@ def generate_demo(dataset, spec):
     }
 
 
-def mosaic_tiles(dataset):
+def mosaic_tiles(dataset, grid):
     center_ids = {sample for row in MOSAIC_CENTER for sample in row}
     records = {platform: [] for platform in PLATFORM}
     for path in sorted((dataset / 'annotations').glob('*.json')):
@@ -114,7 +117,7 @@ def mosaic_tiles(dataset):
     # platform, and show the smaller platforms at a useful visual frequency.
     rng = random.Random(9160)
     surrounding = []
-    for platform, count in OUTER_TILE_COUNTS.items():
+    for platform, count in OUTER_TILE_COUNTS[grid].items():
         pool = records[platform]
         assert len(pool) >= count
         for index in range(count):
@@ -122,20 +125,22 @@ def mosaic_tiles(dataset):
             high = (index + 1) * len(pool) // count
             surrounding.append(pool[rng.randrange(low, high)])
     rng.shuffle(surrounding)
-    offset = (MOSAIC_SIDE - len(MOSAIC_CENTER)) // 2
+    columns, rows = grid
+    center_width, center_height = len(MOSAIC_CENTER[0]), len(MOSAIC_CENTER)
+    left, top = (columns - center_width) // 2, (rows - center_height) // 2
     outer = iter(surrounding)
-    for row in range(MOSAIC_SIDE):
-        for column in range(MOSAIC_SIDE):
-            in_center = offset <= row < MOSAIC_SIDE - offset and offset <= column < MOSAIC_SIDE - offset
+    for row in range(rows):
+        for column in range(columns):
+            in_center = top <= row < top + center_height and left <= column < left + center_width
             if in_center:
-                sample = MOSAIC_CENTER[row - offset][column - offset]
+                sample = MOSAIC_CENTER[row - top][column - left]
                 record = read_record(dataset, sample)
             else:
                 sample, record = next(outer)
             yield row, column, sample, record, in_center
 
 
-MOSAIC_SIZE = (1920, 1200)
+WIDE_SIZE = (1920, 800)
 NARROW_SIZE = (1200, 750)
 MOSAIC_FPS = 24
 PLAYBACK_SPEED = 2.0
@@ -149,21 +154,26 @@ TITLE_END = 11.6
 LOOP_END = 12.1
 
 
-def tile_layout(second):
-    width, height = MOSAIC_SIZE
+def tile_layout(second, grid, size):
+    columns, rows = grid
+    width, height = size
     progress = min(1, max(0, (second - ZOOM_START) / (ZOOM_END - ZOOM_START)))
     eased = (1 - math.cos(math.pi * progress)) / 2
-    span = 2 * (MOSAIC_SIDE / 2) ** eased
-    step_x, step_y = width / span, height / span
-    x_origin = (width - step_x * MOSAIC_SIDE) / 2
-    y_origin = (height - step_y * MOSAIC_SIDE) / 2
+    zoom = (rows / 2) ** eased
+    wide = grid == WIDE_GRID
+    visible_columns = (3 if wide else 2) * zoom
+    step_x, step_y = width / visible_columns, height / (2 * zoom)
+    # Ease from the center of the three headline columns to the full grid center.
+    offset = .25 * (1 + math.cos(math.pi * min(1, (zoom - 1) / 3))) if wide else 0
+    x_origin = width / 2 - step_x * (columns / 2 + offset)
+    y_origin = height / 2 - step_y * rows / 2
     layout = []
-    for row in range(MOSAIC_SIDE):
+    for row in range(rows):
         top = round(y_origin + row * step_y)
         bottom = round(y_origin + (row + 1) * step_y) - 1
         if bottom <= 0 or top >= height:
             continue
-        for col in range(MOSAIC_SIDE):
+        for col in range(columns):
             left = round(x_origin + col * step_x)
             right = round(x_origin + (col + 1) * step_x) - 1
             if right > 0 and left < width:
@@ -202,9 +212,10 @@ def decode_tile(dataset, staging, sample, record, size, first_frame):
     return np.memmap(tile_path, mode='r', dtype=np.uint8, shape=(frame_count, height, width, 3))
 
 
-def prepare_tiles(dataset, staging, layouts):
-    cells = list(mosaic_tiles(dataset))
-    assert len(cells) == len({sample for _, _, sample, _, _ in cells}) == MOSAIC_SIDE ** 2
+def prepare_tiles(dataset, staging, layouts, grid):
+    cells = list(mosaic_tiles(dataset, grid))
+    columns, rows = grid
+    assert len(cells) == len({sample for _, _, sample, _, _ in cells}) == columns * rows
 
     first_seen = {}
     for frame_index, layout in enumerate(layouts):
@@ -213,20 +224,19 @@ def prepare_tiles(dataset, staging, layouts):
     if len(first_seen) != len(cells):
         raise ValueError('Some samples never enter the field of view')
 
-    midpoint = MOSAIC_SIDE // 2
+    opening_cells = {position: size for position, _, size in layouts[0]}
     with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
         jobs = {}
         for row, col, sample, record, central in cells:
             position = row, col
-            close_up = all(midpoint - 1 <= coordinate <= midpoint for coordinate in position)
-            size = (960, 600) if close_up else (320, 200) if central else (96, 60)
+            size = (960, 600) if position in opening_cells else (320, 200) if central else (96, 60)
             activation = first_seen[position]
             jobs[position] = (activation, pool.submit(decode_tile, dataset, staging, sample, record, size, activation))
         return {position: (activation, job.result()) for position, (activation, job) in jobs.items()}
 
 
-def render_mosaic(layout, clips, frame_index):
-    output = Image.new('RGB', MOSAIC_SIZE, '#0A0A0A')
+def render_mosaic(layout, clips, frame_index, size):
+    output = Image.new('RGB', size, '#0A0A0A')
     for position, origin, size in layout:
         activation, frames = clips[position]
         source = frames[(frame_index - activation) % len(frames)]
@@ -259,7 +269,7 @@ def end_card(mosaic_image):
     scale = 1.25
     title = 'ScreenSpot-Efficiency'
     subtitle = 'Time to Ground: Can GUI Grounding Match Human Efficiency?'
-    title_font = sized_font(title, .09 * scale, 640, 88)
+    title_font = sized_font(title, .09 * scale, 620, 100)
     subtitle_font = sized_font(subtitle, .03 * scale, 400, 100)
     institutions = (
         ('opendatalab', ''),
@@ -295,9 +305,9 @@ def end_card(mosaic_image):
     logo_gap = round(height * .036 * scale)
     group_height = title_height + title_gap + subtitle_height + divider_gap + 1 + logo_gap + logo_height
     y = (height - group_height) // 2
-    draw.text((left, y), title, font=title_font, fill='#111111', anchor='lt')
+    draw.text((left, y), title, font=title_font, fill='#002060', anchor='lt')
     y += title_height + title_gap
-    draw.text((left, y), subtitle, font=subtitle_font, fill='#5C5C5C', anchor='lt')
+    draw.text((left, y), subtitle, font=subtitle_font, fill='#395A75', anchor='lt')
     y += subtitle_height + divider_gap
     draw.line((left, y, right, y), fill='#111111', width=1)
     x, y = left, y + 1 + logo_gap
@@ -318,34 +328,36 @@ def end_card(mosaic_image):
     return field
 
 
-def generate_animation(dataset, staging, social_only=False):
+def generate_animation(dataset, staging, grid, size, social_only=False, previews=None):
     active_frames = math.ceil(TITLE_START * MOSAIC_FPS)
-    layouts = [tile_layout(index / MOSAIC_FPS) for index in range(active_frames)]
-    clips = prepare_tiles(dataset, staging, layouts)
-    overview = render_mosaic(layouts[-1], clips, len(layouts) - 1)
-    share_mosaic = ImageOps.fit(overview, (1200, 630), method=Image.Resampling.LANCZOS)
-    end_card(share_mosaic).save(ASSETS / 'social-preview.png', optimize=True)
+    layouts = [tile_layout(index / MOSAIC_FPS, grid, size) for index in range(active_frames)]
+    clips = prepare_tiles(dataset, staging, layouts, grid)
+    overview = render_mosaic(layouts[-1], clips, len(layouts) - 1, size)
+    wide = grid == WIDE_GRID
+    if wide:
+        share_mosaic = ImageOps.fit(overview, (1200, 630), method=Image.Resampling.LANCZOS)
+        end_card(share_mosaic).save(ASSETS / 'social-preview.png', optimize=True)
     if social_only:
         return
-    opening = render_mosaic(layouts[0], clips, 0)
+    opening = render_mosaic(layouts[0], clips, 0, size)
     title = end_card(overview)
-    stem = f'intro-motion-{PLAYBACK_SPEED:g}x'
-    opening.save(MEDIA / f'{stem}-cover.webp', 'WEBP', quality=86)
-    title.save(MEDIA / f'{stem}-title.webp', 'WEBP', quality=88)
+    stem = f'intro-motion-{PLAYBACK_SPEED:g}x' + ('' if wide else '-narrow')
+    target = size if wide else NARROW_SIZE
+    opening.resize(target, Image.Resampling.LANCZOS).save(MEDIA / f'{stem}-cover.webp', quality=86)
+    title.resize(target, Image.Resampling.LANCZOS).save(MEDIA / f'{stem}-title.webp', quality=88)
+    if previews and wide:
+        for name, frame in [('close', opening), ('overview', overview), ('end', title)]:
+            frame.save(previews / f'film_{name}.png')
 
-    width, height = MOSAIC_SIZE
-    def output(suffix, maxrate, scale=None):
-        resize = ['-vf', f'scale={scale[0]}:{scale[1]}:flags=lanczos'] if scale else []
-        return [
-            *resize, '-c:v', 'libx264', '-threads', '4', '-preset', 'fast', '-crf', '19',
-            '-maxrate', maxrate, '-bufsize', maxrate, '-pix_fmt', 'yuv420p',
-            '-g', str(2 * MOSAIC_FPS), '-movflags', '+faststart', str(MEDIA / f'{stem}{suffix}.mp4'),
-        ]
-
+    width, height = size
+    maxrate = '5500k' if wide else '3300k'
     command = [
         'ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
         '-s', f'{width}x{height}', '-r', str(MOSAIC_FPS), '-i', 'pipe:0',
-        *output('', '5500k'), *output('-narrow', '3300k', NARROW_SIZE),
+        '-vf', f'scale={target[0]}:{target[1]}:flags=lanczos',
+        '-c:v', 'libx264', '-threads', '4', '-preset', 'fast', '-crf', '19',
+        '-maxrate', maxrate, '-bufsize', maxrate, '-pix_fmt', 'yuv420p',
+        '-g', str(2 * MOSAIC_FPS), '-movflags', '+faststart', str(MEDIA / f'{stem}.mp4'),
     ]
     print(f'Compositing {len(clips)} video sources at {MOSAIC_FPS} fps.', flush=True)
     with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
@@ -353,7 +365,7 @@ def generate_animation(dataset, staging, social_only=False):
         for index in range(round(LOOP_END * MOSAIC_FPS)):
             second = index / MOSAIC_FPS
             if index < active_frames:
-                frame = render_mosaic(layouts[index], clips, index)
+                frame = render_mosaic(layouts[index], clips, index, size)
                 if second >= MOSAIC_END:
                     fade = (second - MOSAIC_END) / (TITLE_START - MOSAIC_END)
                     frame = Image.blend(frame, title, fade)
@@ -376,13 +388,17 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--intro-only', action='store_true', help='Preserve the sample gallery')
     mode.add_argument('--social-only', action='store_true', help='Render only the sharing preview')
+    parser.add_argument('--previews', type=Path, help='Save three original-resolution wide video frames')
     args = parser.parse_args()
     args.staging.mkdir(parents=True, exist_ok=True)
     MEDIA.mkdir(parents=True, exist_ok=True)
-    generate_animation(args.dataset, args.staging, social_only=args.social_only)
+    if args.previews:
+        args.previews.mkdir(parents=True, exist_ok=True)
+    generate_animation(args.dataset, args.staging, WIDE_GRID, WIDE_SIZE,
+                       social_only=args.social_only, previews=args.previews)
     if args.social_only:
         return
-    print(f'Generated the opening animation with {MOSAIC_SIDE ** 2} unique samples.', flush=True)
+    generate_animation(args.dataset, args.staging, NARROW_GRID, (1920, 1200))
     if args.intro_only:
         return
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:

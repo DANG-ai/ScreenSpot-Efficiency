@@ -16,8 +16,8 @@
   <title>Time to Ground · ScreenSpot-Efficiency</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=t05-table-copy">
-  <script type="module" src="./assets/home.js?v=t05-table-copy"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=t06-home">
+  <script type="module" src="./assets/home.js?v=t06-home"></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
@@ -27,11 +27,8 @@
     <nav class="main-nav" aria-label="Main navigation"><a href="./benchmark/">Benchmark</a><a href="./leaderboard/">Leaderboard</a><a href="./analysis/">Analysis</a><a href="./samples/">Samples</a></nav>
   </div>
 </header>
-<main id="main" tabindex="-1"><section class="paper-heading shell grid" aria-labelledby="paper-title">
-  <div class="paper-heading-text">
-    <h1 id="paper-title">Time to Ground</h1>
-    <p>Can GUI Grounding Match Human Efficiency?</p>
-  </div>
+<main id="main" tabindex="-1"><section class="paper-heading shell" aria-labelledby="paper-title">
+  <h1 id="paper-title">Time to Ground: <span>Can GUI Grounding Match Human Efficiency?</span></h1>
   <div class="paper-metadata">
       <p class="paper-authors"><span>Chenhao Dang<sup>1,2</sup></span> <span>Jiahe Song<sup>1,2</sup></span> <span>Tonghan Wang<sup>3</sup></span> <span>Xiaoce Wang<sup>3,*</sup></span> <span>Li Meng<sup>4,*</sup></span> <span>Chuang Wang<sup>1,2</sup></span> <span>Hengrui Kang<sup>1,2</sup></span> <span>Zhutao Lv<sup>5</sup></span> <span>Junyan Ye<sup>5</sup></span> <span>Conghui He<sup>2,†</sup></span> <span>Weijia Li<sup>3,2,†</sup></span></p>
       <p class="paper-affiliations"><span><sup>1</sup>Shanghai Jiao Tong University</span> <span><sup>2</sup>Shanghai Artificial Intelligence Laboratory</span> <span><sup>3</sup>Tsinghua University</span> <span><sup>4</sup>Sichuan Agricultural University</span> <span><sup>5</sup>Sun Yat-sen University</span></p>
@@ -43,100 +40,46 @@
       </div>
     </div>
 </section>
-<section class="film-stage" aria-label="ScreenSpot-Efficiency recordings and results">
-  <div class="shell">
-    <figure class="film">
-      <video id="intro-media" width="1920" height="1200" autoplay muted loop playsinline preload="auto"
-             poster="assets/media/intro-motion-2x-cover.webp?v=t03-endcard" aria-hidden="true">
-        <source media="(max-width: 767px) and (prefers-reduced-motion: no-preference)" src="assets/media/intro-motion-2x-narrow.mp4?v=t03-endcard" type="video/mp4">
-        <source media="(prefers-reduced-motion: no-preference)" src="assets/media/intro-motion-2x.mp4?v=t03-endcard" type="video/mp4">
-      </video>
-      <picture id="intro-poster">
-        <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-2x-title.webp?v=t03-endcard">
-        <img width="1920" height="1200" src="assets/media/intro-motion-2x-cover.webp?v=t03-endcard" fetchpriority="high"
-             alt="Four ScreenSpot-Efficiency recordings widen into a mosaic of benchmark interfaces. The closing frame credits OpenDataLab, Shanghai Jiao Tong University and Tsinghua University.">
-      </picture>
-      <button class="film-toggle" id="intro-toggle" type="button" aria-controls="intro-media"
-              aria-label="Play benchmark film" hidden>
-        <svg class="play-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg>
-        <svg class="pause-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg>
-      </button>
-    </figure>
-    <div class="gap-ruler grid">
-      <div class="ruler-caption">
-        <h2>H-GATE on ScreenSpot-Efficiency</h2>
-        <p>82 model configurations on H200</p>
-      </div>
-      <div class="ruler-chart" id="gap-chart">
-        <svg id="gap-plot" width="100%" role="img" aria-label="On H200, the leading model reaches 43.0 H-GATE compared with 66.2 for human experts."></svg>
-        <div id="gap-targets" class="ruler-targets" role="group" aria-label="H-GATE scores. Use arrow keys to move between scores."></div>
-        <output id="gap-detail" class="ruler-detail" aria-hidden="true" hidden></output>
-      </div>
-    </div>
-  </div>
-</section>
+<div class="shell film-stage">
+  <figure class="film" aria-label="ScreenSpot-Efficiency recordings and credits">
+    <video id="intro-media" width="1920" height="800" autoplay muted loop playsinline preload="auto"
+           poster="assets/media/intro-motion-2x-cover.webp?v=t06-wide" aria-hidden="true">
+      <source media="(max-width: 767px) and (prefers-reduced-motion: no-preference)" src="assets/media/intro-motion-2x-narrow.mp4?v=t06-wide" type="video/mp4">
+      <source media="(prefers-reduced-motion: no-preference)" src="assets/media/intro-motion-2x.mp4?v=t06-wide" type="video/mp4">
+    </video>
+    <picture id="intro-poster">
+      <source media="(max-width: 767px) and (prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-2x-narrow-title.webp?v=t06-wide">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-2x-title.webp?v=t06-wide">
+      <source media="(max-width: 767px)" srcset="assets/media/intro-motion-2x-narrow-cover.webp?v=t06-wide">
+      <img width="1920" height="800" src="assets/media/intro-motion-2x-cover.webp?v=t06-wide" fetchpriority="high"
+           alt="ScreenSpot-Efficiency recordings widen into a mosaic of benchmark interfaces. The closing frame credits OpenDataLab, Shanghai Jiao Tong University and Tsinghua University.">
+    </picture>
+    <button class="film-toggle" id="intro-toggle" type="button" aria-controls="intro-media"
+            aria-label="Play benchmark film" hidden>
+      <svg class="play-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg>
+      <svg class="pause-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg>
+    </button>
+  </figure>
+</div>
 <div class="paper-intro shell">
-  <section class="intro-row grid" aria-labelledby="motivation">
+  <section class="intro-section" aria-labelledby="motivation">
     <h2 id="motivation">Motivation</h2>
-    <div class="intro-prose">
-      <p class="lead">GUI tasks require repeated visual grounding, whose efficiency is key to completion time. Efficiency relative to humans therefore matters for agents’ practical value and adoption.</p>
-      <p>High-performing agents often pursue accuracy through extended reasoning, zooming, and cropping at substantial latency costs, yet this trade-off lacks systematic human-referenced evaluation.</p>
-    </div>
+    <p class="reading">GUI tasks require repeated visual grounding, whose efficiency is key to completion time. Efficiency relative to humans therefore matters for agents’ practical value and adoption. High-performing agents often pursue accuracy through extended reasoning, zooming, and cropping at substantial latency costs, yet this trade-off lacks systematic human-referenced evaluation.</p>
   </section>
-  <section class="intro-row grid" aria-labelledby="benchmark-summary">
-    <h2 id="benchmark-summary">Benchmark</h2>
-    <div class="intro-prose">
-      <p class="lead">ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks from real screen recordings, spanning 36 scenario types across diverse devices.</p>
-      <p>Its tasks cover routine grounding for fast localization in common operations and time-sensitive grounding for timely responses to interface changes and other participants’ actions. Every task is annotated with the mean completion time of 11 human experts.</p>
-      <dl class="headline-numbers"><div><dt>Grounding tasks</dt><dd>9,160</dd></div><div><dt>Scenario types</dt><dd>36</dd></div><div><dt>Platforms</dt><dd>6</dd></div><div><dt>Human experts</dt><dd>11</dd></div></dl>
-      <div class="sample-pair"><figure class="home-sample">
-      <p class="sample-kind">Routine grounding</p>
-      <div class="sample-recording">
-        <video muted loop playsinline preload="none" data-poster="assets/media/1995.jpg"
-               data-src="assets/media/1995.mp4" aria-label="Routine grounding screen recording"></video>
-      </div>
-      <figcaption>
-        <p>Reset the Deinterlace filter settings.</p>
-        <svg class="home-timeline" height="60" role="img"
-             aria-label="Valid action window: 0.00 to 5.00 seconds. Expert mean completion time: 1.45 seconds.">
-          <rect class="timeline-track" y="29" width="100%" height="6"/>
-          <rect class="valid-window" x="0.0000%" y="29" width="100.0000%" height="6"/>
-          <line class="timeline-expert" x1="29.0186%" y1="23" x2="29.0186%" y2="37"/>
-          <text x="29.0186%" y="16" text-anchor="middle">Expert 1.45 s</text>
-          <line class="timeline-head" x1="0.5" y1="26" x2="0.5" y2="37"/>
-          <text class="timeline-label" x="0" y="54">0.0 s</text>
-          <text class="timeline-label" x="50.0000%" y="54" text-anchor="middle" data-center="0.500000">No time limit</text>
-          <text class="timeline-label" x="100%" y="54" text-anchor="end">5.0 s</text>
-        </svg>
-      </figcaption>
-    </figure><figure class="home-sample">
-      <p class="sample-kind">Time-sensitive grounding</p>
-      <div class="sample-recording">
-        <video muted loop playsinline preload="none" data-poster="assets/media/0283.jpg"
-               data-src="assets/media/0283.mp4" aria-label="Time-sensitive grounding screen recording"></video>
-      </div>
-      <figcaption>
-        <p>Click the large top banner for “505 Games 20 Years Sale”.</p>
-        <svg class="home-timeline" height="60" role="img"
-             aria-label="Valid action window: 0.90 to 3.80 seconds. Expert mean completion time: 1.69 seconds.">
-          <rect class="timeline-track" y="29" width="100%" height="6"/>
-          <rect class="valid-window" x="6.8182%" y="29" width="21.9697%" height="6"/>
-          <line class="timeline-expert" x1="12.7694%" y1="23" x2="12.7694%" y2="37"/>
-          <text x="12.7694%" y="16" text-anchor="middle">Expert 1.69 s</text>
-          <line class="timeline-head" x1="0.5" y1="26" x2="0.5" y2="37"/>
-          <text class="timeline-label" x="0" y="54">0.0 s</text>
-          <text class="timeline-label" x="17.8030%" y="54" text-anchor="middle" data-center="0.178030">Valid 0.90–3.80 s</text>
-          <text class="timeline-label" x="100%" y="54" text-anchor="end">13.2 s</text>
-        </svg>
-      </figcaption>
-    </figure></div>
-    </div>
+  <section class="intro-section" aria-labelledby="benchmark-summary">
+    <h2 id="benchmark-summary">ScreenSpot-Efficiency</h2>
+    <p class="reading">ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks from real screen recordings, spanning 36 scenario types across diverse devices. Its tasks cover routine grounding for fast localization in common operations and time-sensitive grounding for timely responses to interface changes and other participants’ actions. Every task is annotated with the mean completion time of 11 human experts.</p>
+    <dl class="headline-numbers"><div><dt>Grounding tasks</dt><dd>9,160</dd></div><div><dt>Scenario types</dt><dd>36</dd></div><div><dt>Platforms</dt><dd>6</dd></div><div><dt>Human experts</dt><dd>11</dd></div></dl>
+    <figure class="paper-figure">
+      <img src="assets/figures/benchmark_overview.webp" width="2320" height="1312" loading="lazy"
+           alt="Eight example tasks illustrate four routine operations and four time-sensitive scenarios, with screen crops, targets, and valid action intervals.">
+      <figcaption><strong>Overview of ScreenSpot-Efficiency.</strong> (a) Routine grounding covers common operations that humans can complete quickly without strict timing constraints. (b) Time-sensitive grounding requires responses to interface changes and other participants’ actions within valid action windows.</figcaption>
+    </figure>
   </section>
-  <section class="intro-row grid" aria-labelledby="metric">
-    <h2 id="metric">Metric</h2>
-    <div class="intro-prose">
-      <p class="lead">Human-referenced Grounding Accuracy–Time Efficiency (H-GATE) jointly scores correctness and latency against per-task human references and averages over the full task set, including failures.</p>
-      <p>On its 0–100 scale, 66.67 corresponds to completing every task correctly in its annotated time, and 33.33 is the point where credit for correct completions offsets failed-attempt time penalties.</p>
+  <section class="intro-section" aria-labelledby="metric">
+    <h2 id="metric">H-GATE</h2>
+    <p class="reading">Human-referenced Grounding Accuracy–Time Efficiency (H-GATE) jointly scores correctness and latency against per-task human references and averages over the full task set, including failures. On its 0–100 scale, 66.67 corresponds to completing every task correctly in its annotated time, and 33.33 is the point where credit for correct completions offsets failed-attempt time penalties.</p>
+    <div class="reading">
       <div class="equations">
         <math display="block">
           <msub><mi mathvariant="normal">u</mi><mi mathvariant="normal">i</mi></msub><mo>=</mo><msub><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi></msub><mo>+</mo><msub><mi mathvariant="normal">B</mi><mi mathvariant="normal">i</mi></msub>
@@ -157,14 +100,28 @@
       </div>
       <p class="equation-key"><span><var>c</var><sub>i</sub> correctness ·</span> <span><var>t</var><sub>i</sub> model latency ·</span> <span><var>h</var><sub>i</sub> expert reference time ·</span> <span><var>N</var> tasks</span></p>
     </div>
+    <figure class="score-figure reading" aria-labelledby="score-heading">
+    <figcaption>
+      <h3 id="score-heading">H-GATE on ScreenSpot-Efficiency</h3>
+      <p>Human experts and the eight most efficient model configurations on an H200 GPU</p>
+    </figcaption>
+    <div class="score-comparison">
+      <dl class="score-chart"><div class="score-row score-human"><dt>Human experts</dt><dd style="--score:66.2%"><span class="score-fill" aria-hidden="true"></span><span class="score-label">66.2</span></dd></div><div class="score-row"><dt>Qwen3.5-397B-A17B</dt><dd style="--score:43.0%"><span class="score-fill" aria-hidden="true"></span><span class="score-label">43.0</span></dd></div><div class="score-row"><dt>UI-Venus-2-9B</dt><dd style="--score:41.4%"><span class="score-fill" aria-hidden="true"></span><span class="score-label">41.4</span></dd></div><div class="score-row"><dt>UI-Venus-1.5-8B</dt><dd style="--score:38.1%"><span class="score-fill" aria-hidden="true"></span><span class="score-label">38.1</span></dd></div><div class="score-row"><dt>Qwen3.5-122B-A10B</dt><dd style="--score:36.9%"><span class="score-fill" aria-hidden="true"></span><span class="score-label">36.9</span></dd></div><div class="score-row"><dt>GUI-Owl-1.5-2B</dt><dd style="--score:36.5%"><span class="score-fill" aria-hidden="true"></span><span class="score-label">36.5</span></dd></div><div class="score-row"><dt>Qwen3.5-9B</dt><dd style="--score:36.4%"><span class="score-fill" aria-hidden="true"></span><span class="score-label">36.4</span></dd></div><div class="score-row"><dt>UI-Venus-1.5-30B-A3B</dt><dd style="--score:36.0%"><span class="score-fill" aria-hidden="true"></span><span class="score-label">36.0</span></dd></div><div class="score-row"><dt>GUI-Owl-1.5-8B</dt><dd style="--score:35.8%"><span class="score-fill" aria-hidden="true"></span><span class="score-label">35.8</span></dd></div></dl>
+      <div class="score-axis" aria-hidden="true"><span style="--tick-position:0%">0</span><span style="--tick-position:25%">25</span><span style="--tick-position:50%">50</span><span style="--tick-position:75%">75</span><span style="--tick-position:100%">100</span></div>
+    </div>
+    <a class="full-leaderboard" href="leaderboard/">Full leaderboard →</a>
+  </figure>
   </section>
 </div>
-<nav class="module-index shell" aria-label="Benchmark sections">
-  <a class="index-row grid" href="benchmark/"><span class="index-name">Benchmark</span><span class="index-summary">Task taxonomy, application domains, platforms, and UI languages.</span><span class="index-arrow" aria-hidden="true">→</span></a>
-  <a class="index-row grid" href="leaderboard/"><span class="index-name">Leaderboard</span><span class="index-summary">H-GATE, accuracy, and latency on ScreenSpot-Efficiency across seven GPU types.</span><span class="index-arrow" aria-hidden="true">→</span></a>
-  <a class="index-row grid" href="analysis/"><span class="index-name">Analysis</span><span class="index-summary">How reasoning, zooming, visual-token budgets, and hardware change efficiency.</span><span class="index-arrow" aria-hidden="true">→</span></a>
-  <a class="index-row grid" href="samples/"><span class="index-name">Samples</span><span class="index-summary">Screen recordings with their instructions and valid action windows.</span><span class="index-arrow" aria-hidden="true">→</span></a>
-</nav></main>
+<section class="explore shell" aria-labelledby="explore-title">
+  <h2 id="explore-title">Explore</h2>
+  <nav class="explore-grid" aria-label="Benchmark sections">
+    <a class="explore-link" href="benchmark/"><img src="assets/previews/benchmark.webp" width="800" height="500" loading="lazy" alt=""><span class="explore-name">Benchmark</span><span class="explore-description">Task taxonomy, application domains, platforms, and UI languages.</span></a>
+    <a class="explore-link" href="leaderboard/"><img src="assets/previews/leaderboard.webp" width="800" height="500" loading="lazy" alt=""><span class="explore-name">Leaderboard</span><span class="explore-description">H-GATE, accuracy, and latency on ScreenSpot-Efficiency across seven GPU types.</span></a>
+    <a class="explore-link" href="analysis/"><img src="assets/previews/analysis.webp" width="800" height="500" loading="lazy" alt=""><span class="explore-name">Analysis</span><span class="explore-description">How reasoning, zooming, visual-token budgets, and hardware change efficiency.</span></a>
+    <a class="explore-link" href="samples/"><img src="assets/previews/samples.webp" width="800" height="500" loading="lazy" alt=""><span class="explore-name">Samples</span><span class="explore-description">Screen recordings with their instructions and valid action windows.</span></a>
+  </nav>
+</section></main>
 <footer class="site-footer">
   <div class="shell footer-inner">
     <div class="footer-institutions"><span class="footer-institution"><img src="./assets/logos/opendatalab.png" alt="OpenDataLab"></span><span class="footer-institution"><img src="./assets/logos/sjtu.png" alt="">Shanghai Jiao Tong University</span><span class="footer-institution"><img src="./assets/logos/tsinghua.png" alt="">Tsinghua University</span></div>

@@ -2,22 +2,23 @@
 
 ## Principles
 
-1. Use a white editorial grid, typographic hierarchy and thin rules to guide reading.
-2. Reserve vermilion for human references and human timing. Show model results in ink and gray.
-3. Keep evidence alongside its explanation. Charts offer focus, hover and tap details. Recordings pair instructions with action windows and expert time.
+1. Center the academic masthead and section headings. Use normal-width Mona Sans and sizes up to 36 px.
+2. Keep the entire widescreen film above the fold at 1470 × 760 and 1280 × 640. Use the 16∶10 edit on mobile.
+3. Use direct labels, familiar charts and the paper’s own diagrams. Carry the paper’s category colors only where they encode task categories.
 
 ## Tokens
 
-- Layout — 1,344 px maximum content width, 12 desktop columns with 24 px gutters, and one column below 768 px. Page margins are 48 px on large screens and 20 px on mobile. Major sections are spaced 120 px apart on desktop and 72 px on mobile.
-- Type — Self-hosted Mona Sans variable. Body 17 px at weight 400, inner titles 44–72 px at 620, homepage title up to 128 px at 640 and condensed to 88%. Numbers use proportional figures.
-- Color — Paper `#FFFFFF`, ink `#111111`, secondary ink `#5C5C5C`, muted ink `#767676`, rules `#E4E4E4`, ticks `#B8B8B8`, wash `#F4F4F2`, film stage `#0A0A0A`, human reference `#D93A22`.
+- Layout — 1,160 px content column, 780 px reading column and 40 px outer margins, reduced to 20 px on mobile. Section gap 88 px or 56 px on mobile.
+- Type — Self-hosted Mona Sans at 100% width. Titles 36/26 px, section headings 26/22 px, figure headings 18 px, text 16.5/16 px, captions 14 px, and table text 14.5 px. Proportional figures and aligned decimal points.
+- Color — Paper `#FFFFFF`, ink `#002060`, secondary ink `#4D5D77`, muted ink `#6B757E`, accent `#395A75`, human reference `#C00000`, rule `#E4E3EC`, wash `#F5F4F8`. Category colors follow Figure 4, with `#EFEAF4` for routine and `#DAF0F8` for time-sensitive grounding.
+- Surfaces — 10 px media corners, pill resource buttons, thin rules, and white page backgrounds.
 
 ## Pages
 
 | Page | Structure |
 | --- | --- |
-| Home | Paper title and credits, looping 2× recording mosaic, H-GATE ruler, motivation, benchmark and metric, two annotated recordings, links to the four research pages. |
-| Benchmark | Interactive category distribution, scenario taxonomy table with count bars, and domain, platform and language distributions. |
-| Leaderboard | H-GATE ruler, GPU switch, search and filters, sortable results with CSV export, and metric definitions. |
-| Analysis | Accuracy–latency scatter, reasoning and zoom comparisons, visual-budget and hardware plots, and additional findings. |
-| Samples | Selected 2× recording with seek bar and timing annotations, and a filterable gallery. |
+| Home | Centered paper title and credits, wide looping film, motivation, benchmark with Figure 2, metric with an H-GATE bar chart, and four linked content previews. |
+| Benchmark | Figures 4 and 3, scenario taxonomy, and domain, platform and language distributions. |
+| Leaderboard | GPU switch, search and filters, sortable model results with the human reference and H-GATE bars, CSV export, and metric definitions. |
+| Analysis | Section navigation, research findings, scatter, paired plots, diagnostics and hardware charts. |
+| Samples | 2× screen recording player, valid-action timeline, sample information and filterable gallery. |

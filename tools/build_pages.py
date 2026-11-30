@@ -8,8 +8,8 @@ SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
 SITE_URL = 'https://dang-ai.github.io/ScreenSpot-Efficiency/'
-SITE_REVISION = '?v=t05-table-copy'
-FILM_REVISION = '?v=t03-endcard'
+SITE_REVISION = '?v=t06-home'
+FILM_REVISION = '?v=t06-wide'
 BENCHMARK_LEAD = (
     'ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks '
     'from real screen recordings, spanning 36 scenario types across diverse devices.'
@@ -77,48 +77,42 @@ def paper_metadata():
     </div>'''
 
 
-def sample_excerpt(sample, label):
-    sample_id = sample['id']
-    duration = sample['duration']
-    expert = sample['expert']
-    instruction = escape(sample['instruction'])
-    action_windows = ''.join(
-        f'<rect class="valid-window" x="{start / duration:.4%}" y="29" '
-        f'width="{(end - start) / duration:.4%}" height="6"/>'
-        for start, end in sample['windows']
-    )
-    timing = ', '.join(f'{start:.2f} to {end:.2f}' for start, end in sample['windows'])
-    start, end = sample['windows'][0]
-    window_label = 'No time limit' if start == 0 and end == duration else f'Valid {start:.2f}–{end:.2f} s'
-    window_center = (start + end) / (2 * duration)
-    return f'''<figure class="home-sample">
-      <p class="sample-kind">{label}</p>
-      <div class="sample-recording">
-        <video muted loop playsinline preload="none" data-poster="assets/media/{sample_id}.jpg"
-               data-src="assets/media/{sample_id}.mp4" aria-label="{label} screen recording"></video>
-      </div>
-      <figcaption>
-        <p>{instruction}</p>
-        <svg class="home-timeline" height="60" role="img"
-             aria-label="Valid action window: {timing} seconds. Expert mean completion time: {expert:.2f} seconds.">
-          <rect class="timeline-track" y="29" width="100%" height="6"/>
-          {action_windows}
-          <line class="timeline-expert" x1="{expert / duration:.4%}" y1="23" x2="{expert / duration:.4%}" y2="37"/>
-          <text x="{expert / duration:.4%}" y="16" text-anchor="middle">Expert {expert:.2f} s</text>
-          <line class="timeline-head" x1="0.5" y1="26" x2="0.5" y2="37"/>
-          <text class="timeline-label" x="0" y="54">0.0 s</text>
-          <text class="timeline-label" x="{window_center:.4%}" y="54" text-anchor="middle" data-center="{window_center:.6f}">{window_label}</text>
-          <text class="timeline-label" x="100%" y="54" text-anchor="end">{duration:.1f} s</text>
-        </svg>
-      </figcaption>
-    </figure>'''
+def hgate_comparison():
+    board = json.loads((SITE / 'data/leaderboard.json').read_text())
+    human = board['human']
+    leaders = sorted(
+        (row for row in board['results'] if row['gpu'] == 'H200'),
+        key=lambda row: (-row['hgate'], row['model'].casefold()),
+    )[:8]
+    rows = []
+    for row in [{'model': 'Human experts', 'hgate': human['hgate']}, *leaders]:
+        name = escape(row['model'])
+        score = row['hgate']
+        mode = row.get('mode')
+        detail = ''
+        if mode and mode != 'Default':
+            detail = f'<small>{escape(mode)}</small>'
+        style = ' score-human' if row['model'] == 'Human experts' else ''
+        rows.append(
+            f'<div class="score-row{style}"><dt>{name}{detail}</dt><dd style="--score:{score}%">'
+            f'<span class="score-fill" aria-hidden="true"></span><span class="score-label">{score:.1f}</span></dd></div>'
+        )
+    ticks = ''.join(f'<span style="--tick-position:{tick}%">{tick}</span>' for tick in (0, 25, 50, 75, 100))
+    return f'''<figure class="score-figure reading" aria-labelledby="score-heading">
+    <figcaption>
+      <h3 id="score-heading">H-GATE on ScreenSpot-Efficiency</h3>
+      <p>Human experts and the eight most efficient model configurations on an H200 GPU</p>
+    </figcaption>
+    <div class="score-comparison">
+      <dl class="score-chart">{"".join(rows)}</dl>
+      <div class="score-axis" aria-hidden="true">{ticks}</div>
+    </div>
+    <a class="full-leaderboard" href="leaderboard/">Full leaderboard →</a>
+  </figure>'''
 
 
 def home():
     benchmark_data = json.loads((SITE / 'data/benchmark.json').read_text())
-    samples = {item['id']: item for item in json.loads((SITE / 'data/samples.json').read_text())}
-    leaderboard_data = json.loads((SITE / 'data/leaderboard.json').read_text())
-    configuration_count = sum(row['gpu'] == 'H200' for row in leaderboard_data['results'])
     stats = (
         (f"{sum(item['tasks'] for item in benchmark_data['scenarios']):,}", 'Grounding tasks'),
         (len(benchmark_data['scenarios']), 'Scenario types'),
@@ -126,75 +120,56 @@ def home():
         (11, 'Human experts'),
     )
     numbers = ''.join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for value, label in stats)
-    sample_pair = sample_excerpt(samples['1995'], 'Routine grounding') + sample_excerpt(
-        samples['0283'], 'Time-sensitive grounding'
-    )
-    module_index = '\n  '.join(
-        f'<a class="index-row grid" href="{slug}/"><span class="index-name">{name}</span>'
-        f'<span class="index-summary">{description}</span><span class="index-arrow" aria-hidden="true">→</span></a>'
+    module_index = '\n    '.join(
+        f'<a class="explore-link" href="{slug}/">'
+        f'<img src="assets/previews/{slug}.webp" width="800" height="500" loading="lazy" alt="">'
+        f'<span class="explore-name">{name}</span><span class="explore-description">{description}</span></a>'
         for slug, name, description in NAV
     )
-    return f'''<section class="paper-heading shell grid" aria-labelledby="paper-title">
-  <div class="paper-heading-text">
-    <h1 id="paper-title">Time to Ground</h1>
-    <p>Can GUI Grounding Match Human Efficiency?</p>
-  </div>
+    return f'''<section class="paper-heading shell" aria-labelledby="paper-title">
+  <h1 id="paper-title">Time to Ground: <span>Can GUI Grounding Match Human Efficiency?</span></h1>
   {paper_metadata()}
 </section>
-<section class="film-stage" aria-label="ScreenSpot-Efficiency recordings and results">
-  <div class="shell">
-    <figure class="film">
-      <video id="intro-media" width="1920" height="1200" autoplay muted loop playsinline preload="auto"
-             poster="assets/media/intro-motion-2x-cover.webp{FILM_REVISION}" aria-hidden="true">
-        <source media="(max-width: 767px) and (prefers-reduced-motion: no-preference)" src="assets/media/intro-motion-2x-narrow.mp4{FILM_REVISION}" type="video/mp4">
-        <source media="(prefers-reduced-motion: no-preference)" src="assets/media/intro-motion-2x.mp4{FILM_REVISION}" type="video/mp4">
-      </video>
-      <picture id="intro-poster">
-        <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-2x-title.webp{FILM_REVISION}">
-        <img width="1920" height="1200" src="assets/media/intro-motion-2x-cover.webp{FILM_REVISION}" fetchpriority="high"
-             alt="Four ScreenSpot-Efficiency recordings widen into a mosaic of benchmark interfaces. The closing frame credits OpenDataLab, Shanghai Jiao Tong University and Tsinghua University.">
-      </picture>
-      <button class="film-toggle" id="intro-toggle" type="button" aria-controls="intro-media"
-              aria-label="Play benchmark film" hidden>
-        <svg class="play-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg>
-        <svg class="pause-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg>
-      </button>
-    </figure>
-    <div class="gap-ruler grid">
-      <div class="ruler-caption">
-        <h2>H-GATE on ScreenSpot-Efficiency</h2>
-        <p>{configuration_count} model configurations on H200</p>
-      </div>
-      <div class="ruler-chart" id="gap-chart">
-        <svg id="gap-plot" width="100%" role="img" aria-label="On H200, the leading model reaches {max(row['hgate'] for row in leaderboard_data['results'] if row['gpu'] == 'H200'):.1f} H-GATE compared with {leaderboard_data['human']['hgate']:.1f} for human experts."></svg>
-        <div id="gap-targets" class="ruler-targets" role="group" aria-label="H-GATE scores. Use arrow keys to move between scores."></div>
-        <output id="gap-detail" class="ruler-detail" aria-hidden="true" hidden></output>
-      </div>
-    </div>
-  </div>
-</section>
+<div class="shell film-stage">
+  <figure class="film" aria-label="ScreenSpot-Efficiency recordings and credits">
+    <video id="intro-media" width="1920" height="800" autoplay muted loop playsinline preload="auto"
+           poster="assets/media/intro-motion-2x-cover.webp{FILM_REVISION}" aria-hidden="true">
+      <source media="(max-width: 767px) and (prefers-reduced-motion: no-preference)" src="assets/media/intro-motion-2x-narrow.mp4{FILM_REVISION}" type="video/mp4">
+      <source media="(prefers-reduced-motion: no-preference)" src="assets/media/intro-motion-2x.mp4{FILM_REVISION}" type="video/mp4">
+    </video>
+    <picture id="intro-poster">
+      <source media="(max-width: 767px) and (prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-2x-narrow-title.webp{FILM_REVISION}">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-2x-title.webp{FILM_REVISION}">
+      <source media="(max-width: 767px)" srcset="assets/media/intro-motion-2x-narrow-cover.webp{FILM_REVISION}">
+      <img width="1920" height="800" src="assets/media/intro-motion-2x-cover.webp{FILM_REVISION}" fetchpriority="high"
+           alt="ScreenSpot-Efficiency recordings widen into a mosaic of benchmark interfaces. The closing frame credits OpenDataLab, Shanghai Jiao Tong University and Tsinghua University.">
+    </picture>
+    <button class="film-toggle" id="intro-toggle" type="button" aria-controls="intro-media"
+            aria-label="Play benchmark film" hidden>
+      <svg class="play-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg>
+      <svg class="pause-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg>
+    </button>
+  </figure>
+</div>
 <div class="paper-intro shell">
-  <section class="intro-row grid" aria-labelledby="motivation">
+  <section class="intro-section" aria-labelledby="motivation">
     <h2 id="motivation">Motivation</h2>
-    <div class="intro-prose">
-      <p class="lead">GUI tasks require repeated visual grounding, whose efficiency is key to completion time. Efficiency relative to humans therefore matters for agents’ practical value and adoption.</p>
-      <p>High-performing agents often pursue accuracy through extended reasoning, zooming, and cropping at substantial latency costs, yet this trade-off lacks systematic human-referenced evaluation.</p>
-    </div>
+    <p class="reading">GUI tasks require repeated visual grounding, whose efficiency is key to completion time. Efficiency relative to humans therefore matters for agents’ practical value and adoption. High-performing agents often pursue accuracy through extended reasoning, zooming, and cropping at substantial latency costs, yet this trade-off lacks systematic human-referenced evaluation.</p>
   </section>
-  <section class="intro-row grid" aria-labelledby="benchmark-summary">
-    <h2 id="benchmark-summary">Benchmark</h2>
-    <div class="intro-prose">
-      <p class="lead">{BENCHMARK_LEAD}</p>
-      <p>Its tasks cover routine grounding for fast localization in common operations and time-sensitive grounding for timely responses to interface changes and other participants’ actions. Every task is annotated with the mean completion time of 11 human experts.</p>
-      <dl class="headline-numbers">{numbers}</dl>
-      <div class="sample-pair">{sample_pair}</div>
-    </div>
+  <section class="intro-section" aria-labelledby="benchmark-summary">
+    <h2 id="benchmark-summary">ScreenSpot-Efficiency</h2>
+    <p class="reading">{BENCHMARK_LEAD} Its tasks cover routine grounding for fast localization in common operations and time-sensitive grounding for timely responses to interface changes and other participants’ actions. Every task is annotated with the mean completion time of 11 human experts.</p>
+    <dl class="headline-numbers">{numbers}</dl>
+    <figure class="paper-figure">
+      <img src="assets/figures/benchmark_overview.webp" width="2320" height="1312" loading="lazy"
+           alt="Eight example tasks illustrate four routine operations and four time-sensitive scenarios, with screen crops, targets, and valid action intervals.">
+      <figcaption><strong>Overview of ScreenSpot-Efficiency.</strong> (a) Routine grounding covers common operations that humans can complete quickly without strict timing constraints. (b) Time-sensitive grounding requires responses to interface changes and other participants’ actions within valid action windows.</figcaption>
+    </figure>
   </section>
-  <section class="intro-row grid" aria-labelledby="metric">
-    <h2 id="metric">Metric</h2>
-    <div class="intro-prose">
-      <p class="lead">Human-referenced Grounding Accuracy–Time Efficiency (H-GATE) jointly scores correctness and latency against per-task human references and averages over the full task set, including failures.</p>
-      <p>On its 0–100 scale, 66.67 corresponds to completing every task correctly in its annotated time, and 33.33 is the point where credit for correct completions offsets failed-attempt time penalties.</p>
+  <section class="intro-section" aria-labelledby="metric">
+    <h2 id="metric">H-GATE</h2>
+    <p class="reading">Human-referenced Grounding Accuracy–Time Efficiency (H-GATE) jointly scores correctness and latency against per-task human references and averages over the full task set, including failures. On its 0–100 scale, 66.67 corresponds to completing every task correctly in its annotated time, and 33.33 is the point where credit for correct completions offsets failed-attempt time penalties.</p>
+    <div class="reading">
       <div class="equations">
         <math display="block">
           <msub><mi mathvariant="normal">u</mi><mi mathvariant="normal">i</mi></msub><mo>=</mo><msub><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi></msub><mo>+</mo><msub><mi mathvariant="normal">B</mi><mi mathvariant="normal">i</mi></msub>
@@ -215,11 +190,15 @@ def home():
       </div>
       <p class="equation-key"><span><var>c</var><sub>i</sub> correctness ·</span> <span><var>t</var><sub>i</sub> model latency ·</span> <span><var>h</var><sub>i</sub> expert reference time ·</span> <span><var>N</var> tasks</span></p>
     </div>
+    {hgate_comparison()}
   </section>
 </div>
-<nav class="module-index shell" aria-label="Benchmark sections">
-  {module_index}
-</nav>'''
+<section class="explore shell" aria-labelledby="explore-title">
+  <h2 id="explore-title">Explore</h2>
+  <nav class="explore-grid" aria-label="Benchmark sections">
+    {module_index}
+  </nav>
+</section>'''
 
 
 def benchmark():
