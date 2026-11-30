@@ -6,9 +6,9 @@ const columns = [
   {key: 'rank', label: '#'},
   {key: 'model', label: 'Model', sort: 'asc'},
   {key: 'hgate', label: 'H-GATE', sort: 'desc', format: 'points'},
-  {key: 'acc', label: 'Acc', sort: 'desc', format: '%'},
-  {key: 'accS', label: 'Acc-S', sort: 'desc', format: '%'},
-  {key: 'accHuman', label: 'Acc@Human', sort: 'desc', format: '%'},
+  {key: 'acc', label: 'Acc (%)', sort: 'desc', format: '%'},
+  {key: 'accS', label: 'Acc-S (%)', sort: 'desc', format: '%'},
+  {key: 'accHuman', label: 'Acc@Human (%)', sort: 'desc', format: '%'},
   {key: 'time', label: 'Mean (s)', sort: 'asc', format: 's'},
   {key: 'p95', label: 'P95 (s)', sort: 'asc', format: 's'},
   {key: 'gpu', label: 'GPU'},
@@ -40,7 +40,7 @@ let rowElements = new Map();
 function display(value, format, row) {
   if (value == null) return '—';
   const fixed = format === 's' || row.source === 'Appendix F.2' ? 2 : 1;
-  return Number(value).toFixed(fixed) + (format === '%' ? '%' : '');
+  return Number(value).toFixed(fixed);
 }
 
 function selectRows() {
@@ -70,6 +70,7 @@ function renderHeaders() {
   head.replaceChildren(...filteredColumns.map(({key, label, sort, format}) => {
     const th = node('th', format ? 'numeric' : 'column-' + key);
     th.scope = 'col';
+    th.classList.toggle('hgate-header', key === 'hgate');
     if (!sort) {
       th.textContent = label;
       return th;
@@ -93,11 +94,11 @@ function renderHeaders() {
 }
 
 function scoreBar(score) {
-  const bar = svg('svg', {viewBox: '0 0 76 12', width: 76, height: 12, 'aria-hidden': 'true', class: 'table-score'});
-  const position = (value) => 1 + value * .74;
-  bar.append(line(1, 6, 75, 6, 'table-score-track'),
-    line(1, 6, position(score), 6, 'table-score-model'),
-    line(position(human.hgate), 1, position(human.hgate), 11, 'table-score-human'));
+  const bar = svg('svg', {viewBox: '0 0 200 12', width: 200, height: 12, 'aria-hidden': 'true', class: 'table-score'});
+  const position = (value) => value * 2;
+  bar.append(line(0, 6.5, 200, 6.5, 'table-score-track'),
+    line(0, 6.5, position(score), 6.5, 'table-score-model'),
+    line(position(human.hgate), 1.5, position(human.hgate), 11.5, 'table-score-human'));
   return bar;
 }
 
@@ -112,12 +113,15 @@ function resultRow(row, rank, isHuman = false) {
       td.textContent = row.mode || '—';
       if (row.setting) td.append(node('small', 'ranking-setting', row.setting));
     } else if (format) {
-      td.textContent = display(row[key], format, row);
-      if (key === 'hgate' && !isHuman && row.hgate != null) {
-        const group = node('span', 'ranking-score', td.textContent);
-        group.append(scoreBar(row.hgate));
-        td.replaceChildren(group);
-      }
+      const formatted = display(row[key], format, row);
+      const [whole, fraction] = formatted.split('.');
+      const decimal = node('span', 'decimal-value');
+      decimal.append(node('span', '', whole), node('span', '', fraction === undefined ? '' : '.' + fraction));
+      if (key === 'hgate') {
+        const group = node('span', 'ranking-score');
+        group.append(decimal, scoreBar(row.hgate));
+        td.append(group);
+      } else td.append(decimal);
     } else td.textContent = row[key] || '—';
     tr.append(td);
   }
@@ -125,8 +129,12 @@ function resultRow(row, rank, isHuman = false) {
   return tr;
 }
 
+function rowsPerPage() {
+  return pageSize.value === 'all' ? Math.max(1, filtered.length) : Number(pageSize.value);
+}
+
 function renderTable() {
-  const size = Number(pageSize.value);
+  const size = rowsPerPage();
   const pages = Math.max(1, Math.ceil(filtered.length / size));
   state.page = Math.min(pages, state.page);
   const start = (state.page - 1) * size;
@@ -139,7 +147,11 @@ function renderTable() {
     row.append(cell);
     rows.push(row);
   }
-  body.replaceChildren(resultRow(human, 0, true), ...rows);
+  const reference = resultRow(human, 0, true);
+  const existingReference = byId('board-header').querySelector('.human-reference');
+  if (existingReference) existingReference.replaceWith(reference);
+  else head.after(reference);
+  body.replaceChildren(...rows);
   byId('page-position').textContent = state.page + ' / ' + pages;
   previous.disabled = state.page <= 1;
   next.disabled = state.page >= pages;
@@ -150,7 +162,7 @@ function highlight(row) {
   selectedRow = row && !row.mode ? human : row;
   const index = filtered.indexOf(selectedRow);
   if (index >= 0 && !rowElements.has(selectedRow)) {
-    state.page = Math.floor(index / Number(pageSize.value)) + 1;
+    state.page = Math.floor(index / rowsPerPage()) + 1;
     tableScroll.scrollTop = 0;
     renderTable();
   }
@@ -187,7 +199,7 @@ function reset() {
   search.value = '';
   family.value = '';
   mode.value = '';
-  pageSize.value = '15';
+  pageSize.value = '50';
   Object.assign(state, initial);
   render();
 }

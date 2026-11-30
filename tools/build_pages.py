@@ -7,7 +7,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
-SITE_REVISION = '?v=t02-samples'
+SITE_REVISION = '?v=t03-leaderboard'
 FILM_REVISION = '?v=t02-endcard'
 PROJECT_RESOURCES = {
     'Paper': ('arxiv', None),
@@ -247,6 +247,7 @@ def benchmark():
 def leaderboard():
     return '''<section class="page-heading shell">
   <h1>ScreenSpot-Efficiency Leaderboard</h1>
+  <p class="page-subtitle">Ranked by H-GATE. Latency depends on hardware, so compare configurations within one GPU.</p>
 </section>
 <section class="shell results-board" aria-label="ScreenSpot-Efficiency results">
   <div class="gap-ruler ruler-light grid">
@@ -275,12 +276,12 @@ def leaderboard():
   <div class="ranking-table-scroll" tabindex="0" role="region" aria-label="Scrollable leaderboard">
     <table class="ranking-table">
       <caption class="sr-only">ScreenSpot-Efficiency results by model, GPU and inference setting</caption>
-      <thead><tr id="board-head"></tr></thead>
+      <thead id="board-header"><tr id="board-head"></tr></thead>
       <tbody id="board-body"></tbody>
     </table>
   </div>
   <div class="ranking-paging">
-    <label>Rows <select id="page-size"><option>15</option><option>30</option><option>50</option></select></label>
+    <label>Rows <select id="page-size"><option>25</option><option selected>50</option><option>100</option><option value="all">All</option></select></label>
     <div><button class="text-control" id="previous" type="button">Previous</button>
       <span id="page-position" aria-live="polite"></span>
       <button class="text-control" id="next" type="button">Next</button></div>
