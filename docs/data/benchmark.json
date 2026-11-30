@@ -1,0 +1,349 @@
+{
+  "categories": [
+    {
+      "id": "A",
+      "name": "Search & Selection",
+      "description": "Find a control or match a target to a text or visual reference.",
+      "tasks": 1595,
+      "share": 17.41
+    },
+    {
+      "id": "B",
+      "name": "Editing & Dragging",
+      "description": "Locate points and regions for editing, dragging, or reordering.",
+      "tasks": 2634,
+      "share": 28.76
+    },
+    {
+      "id": "C",
+      "name": "Sequential Operations",
+      "description": "Locate successive targets as actions update the interface.",
+      "tasks": 220,
+      "share": 2.4
+    },
+    {
+      "id": "D",
+      "name": "Visual Checks",
+      "description": "Identify visible errors, omissions, or inconsistent formatting.",
+      "tasks": 700,
+      "share": 7.64
+    },
+    {
+      "id": "E",
+      "name": "Event-Driven Interaction",
+      "description": "Locate targets whose availability or position changes with an interface event.",
+      "tasks": 2205,
+      "share": 24.07
+    },
+    {
+      "id": "F",
+      "name": "Collaboration & Competition",
+      "description": "Locate targets whose identity, position, or availability depends on another participant.",
+      "tasks": 1384,
+      "share": 15.11
+    },
+    {
+      "id": "G",
+      "name": "Real-Time Gameplay",
+      "description": "Locate controls or targets in real-time game interactions.",
+      "tasks": 422,
+      "share": 4.61
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "A1",
+      "name": "Routine Control Selection",
+      "description": "Locate a control for a routine selection or navigation action.",
+      "tasks": 1002
+    },
+    {
+      "id": "A2",
+      "name": "Dense Content Search",
+      "description": "Disambiguate a target among dense text, table entries, or visually similar icons.",
+      "tasks": 88
+    },
+    {
+      "id": "A3",
+      "name": "Content-Based Retrieval",
+      "description": "Find the image, page, or slide thumbnail that matches a text description.",
+      "tasks": 255
+    },
+    {
+      "id": "A4",
+      "name": "Reference Image Matching",
+      "description": "Match the target to a supplied reference image.",
+      "tasks": 250
+    },
+    {
+      "id": "B1",
+      "name": "Region Cropping",
+      "description": "Locate the corners of a rectangular crop.",
+      "tasks": 1994
+    },
+    {
+      "id": "B2",
+      "name": "Contour Outlining",
+      "description": "Locate multiple points that trace an object boundary.",
+      "tasks": 360
+    },
+    {
+      "id": "B3",
+      "name": "Cross-App Dragging",
+      "description": "Locate both the source file and the drop region across application windows.",
+      "tasks": 250
+    },
+    {
+      "id": "B4",
+      "name": "Reordering & Adjustment",
+      "description": "Locate the item and destination for reordering or the control for an adjustment.",
+      "tasks": 30
+    },
+    {
+      "id": "C1",
+      "name": "Sequential Tab Closing",
+      "description": "Locate the next tab to close in a sequence of tab closures.",
+      "tasks": 120
+    },
+    {
+      "id": "C2",
+      "name": "Sequential Item Deletion",
+      "description": "Locate successive items for deletion as the list updates.",
+      "tasks": 100
+    },
+    {
+      "id": "D1",
+      "name": "Explicit Error Localization",
+      "description": "Locate a visibly flagged error in a cell, an upload list, or a form field.",
+      "tasks": 200
+    },
+    {
+      "id": "D2",
+      "name": "Missing Required Fields",
+      "description": "Locate an unfinished field by combining its required marker with its completion state.",
+      "tasks": 250
+    },
+    {
+      "id": "D3",
+      "name": "Formatting Inconsistencies",
+      "description": "Locate text or cells whose font, size, or spacing differs from neighboring content.",
+      "tasks": 250
+    },
+    {
+      "id": "E1",
+      "name": "Carousel Timing",
+      "description": "Locate a carousel target while its card is visible.",
+      "tasks": 1274
+    },
+    {
+      "id": "E2",
+      "name": "Send After Upload",
+      "description": "Locate the send control once the upload completes.",
+      "tasks": 80
+    },
+    {
+      "id": "E3",
+      "name": "Ad Skip & Close",
+      "description": "Locate the skip or close control once the advertisement permits the action.",
+      "tasks": 122
+    },
+    {
+      "id": "E4",
+      "name": "Autoplay Cancellation",
+      "description": "Locate the cancel control before the next item starts playing automatically.",
+      "tasks": 100
+    },
+    {
+      "id": "E5",
+      "name": "Incoming Requests",
+      "description": "Locate the response control associated with an incoming call, invitation, notification, or transfer request.",
+      "tasks": 150
+    },
+    {
+      "id": "E6",
+      "name": "Expiring Undo",
+      "description": "Locate the temporary undo control after sending or archiving and before the control expires.",
+      "tasks": 120
+    },
+    {
+      "id": "E7",
+      "name": "Event-Triggered Controls",
+      "description": "Locate a media or editing control when the specified content or timing condition is met.",
+      "tasks": 152
+    },
+    {
+      "id": "E8",
+      "name": "Post-Load Localization",
+      "description": "Locate the requested target after the interface finishes loading.",
+      "tasks": 107
+    },
+    {
+      "id": "E9",
+      "name": "Chat List Reordering",
+      "description": "Track a conversation by identity after a new message changes its list position.",
+      "tasks": 100
+    },
+    {
+      "id": "F1",
+      "name": "Text & Table Co-editing",
+      "description": "Locate text or cells whose identity or position depends on edits by another participant.",
+      "tasks": 350
+    },
+    {
+      "id": "F2",
+      "name": "Slide Co-editing",
+      "description": "Locate a slide or object after a collaborator moves, modifies, or reorders it.",
+      "tasks": 200
+    },
+    {
+      "id": "F3",
+      "name": "Collaborator Cues",
+      "description": "Use a collaborator's cursor, selection, or avatar to identify the requested target.",
+      "tasks": 100
+    },
+    {
+      "id": "F4",
+      "name": "Live Review & Comments",
+      "description": "Locate the active comment, reply, or document anchor as the review state changes.",
+      "tasks": 150
+    },
+    {
+      "id": "F5",
+      "name": "Permissions & Sync",
+      "description": "Locate a target for editing, synchronization, or version recovery as access or document state changes.",
+      "tasks": 100
+    },
+    {
+      "id": "F6",
+      "name": "Live Meeting Management",
+      "description": "Locate a meeting participant or waiting room control as attendance or participant state changes.",
+      "tasks": 210
+    },
+    {
+      "id": "F7",
+      "name": "Joint Ordering",
+      "description": "Locate the relevant order item or control as other participants submit, revise, or lock the order.",
+      "tasks": 49
+    },
+    {
+      "id": "F8",
+      "name": "Shared Playlist Updates",
+      "description": "Track the requested track or control as other participants change the shared queue.",
+      "tasks": 50
+    },
+    {
+      "id": "F9",
+      "name": "Seat Contention",
+      "description": "Locate the requested seat while it is available amid other participants' reservations and releases.",
+      "tasks": 75
+    },
+    {
+      "id": "F10",
+      "name": "Shared To-do Updates",
+      "description": "Locate the relevant task after another participant completes, removes, or revises an item in the shared list.",
+      "tasks": 50
+    },
+    {
+      "id": "F11",
+      "name": "Human–Agent Handoffs",
+      "description": "Locate the next target after a person changes the view and hands control to the agent.",
+      "tasks": 50
+    },
+    {
+      "id": "G1",
+      "name": "Reaction Games",
+      "description": "Locate a moving or briefly visible game target at the required moment.",
+      "tasks": 147
+    },
+    {
+      "id": "G2",
+      "name": "Complex Game Controls",
+      "description": "Locate a control for a local action in a complex game interface.",
+      "tasks": 175
+    },
+    {
+      "id": "G3",
+      "name": "Multiplayer Games",
+      "description": "Locate a target for a local action during multiplayer competition or cooperation.",
+      "tasks": 100
+    }
+  ],
+  "domains": [
+    {
+      "name": "Office & Documents",
+      "tasks": 1698
+    },
+    {
+      "name": "Creative & Technical Work",
+      "tasks": 3164
+    },
+    {
+      "name": "Files & System",
+      "tasks": 317
+    },
+    {
+      "name": "Communication & Meetings",
+      "tasks": 777
+    },
+    {
+      "name": "Everyday Services",
+      "tasks": 635
+    },
+    {
+      "name": "Web & Media",
+      "tasks": 2143
+    },
+    {
+      "name": "Gaming",
+      "tasks": 426
+    }
+  ],
+  "platforms": [
+    {
+      "name": "Windows",
+      "tasks": 7524
+    },
+    {
+      "name": "macOS",
+      "tasks": 1010
+    },
+    {
+      "name": "iPadOS",
+      "tasks": 274
+    },
+    {
+      "name": "Android",
+      "tasks": 163
+    },
+    {
+      "name": "iOS",
+      "tasks": 151
+    },
+    {
+      "name": "Ubuntu",
+      "tasks": 38
+    }
+  ],
+  "languages": [
+    {
+      "name": "Chinese",
+      "tasks": 4093
+    },
+    {
+      "name": "English",
+      "tasks": 2062
+    },
+    {
+      "name": "Japanese",
+      "tasks": 1099
+    },
+    {
+      "name": "German",
+      "tasks": 1039
+    },
+    {
+      "name": "French",
+      "tasks": 867
+    }
+  ]
+}

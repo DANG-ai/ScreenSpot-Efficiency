@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ScreenSpot-Efficiency evaluates GUI grounding accuracy and latency against human experts.">
+  <meta name="theme-color" content="#f6f8fa">
+  <title>Time to Ground · ScreenSpot-Efficiency</title>
+  <link rel="icon" href="./assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="./assets/site.css">
+  <script type="module" src="./assets/home.js"></script>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="wordmark" href="./" aria-label="ScreenSpot-Efficiency home"><span class="brand-mark" aria-hidden="true"><i></i></span>ScreenSpot-Efficiency</a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="./benchmark/">Benchmark</a><a href="./leaderboard/">Leaderboard</a><a href="./analysis/">Analysis</a><a href="./samples/">Samples</a></nav>
+    <a class="repo-link" href="https://github.com/DANG-ai/ScreenSpot-Efficiency">GitHub</a>
+  </div>
+</header>
+<main id="main"><section class="hero shell">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="status-dot"></span> ScreenSpot-Efficiency</p>
+    <h1>Time to<br class="hero-break"> Ground<span>.</span></h1>
+    <p class="hero-question">Can GUI grounding match human efficiency?</p>
+    <p class="hero-description">ScreenSpot-Efficiency evaluates whether GUI agents can find the right target and respond in time on real interfaces, using per-task timings from 11 human experts.</p>
+    <div class="actions">
+      <a class="button primary" href="leaderboard/">View leaderboard</a>
+      <a class="button outline" href="assets/time-to-ground.pdf">Read the paper</a>
+    </div>
+  </div>
+  <figure class="intro">
+    <div class="intro-art">
+      <picture id="intro-media">
+        <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-poster.webp">
+        <img id="intro-image" tabindex="-1" width="960" height="600" src="assets/media/intro.webp" fetchpriority="high"
+             alt="Selected benchmark interfaces widen from four examples to a mosaic. The final card credits OpenDataLab, Shanghai Jiao Tong University and Tsinghua University.">
+      </picture>
+      <button class="replay" id="replay" type="button" hidden><span aria-hidden="true">↻</span> Replay</button>
+    </div>
+    <figcaption><span>Representative SS-E recordings</span><span>64 sample frames</span></figcaption>
+  </figure>
+</section>
+<section class="shell" aria-label="Benchmark headline statistics">
+  <dl class="stat-strip">
+    <div><dt>Grounding tasks</dt><dd>9,160</dd></div>
+    <div><dt>Scenario types</dt><dd>36</dd></div>
+    <div><dt>Platforms</dt><dd>6</dd></div>
+    <div><dt>Human experts</dt><dd>11</dd></div>
+  </dl>
+</section>
+<section class="shell home-motivation">
+  <div>
+    <p class="eyebrow">Research motivation</p>
+    <h2>Finding the target is only half the task.</h2>
+  </div>
+  <div>
+    <p>GUI agents repeatedly turn an instruction into a location on screen. Extra reasoning or zooming can improve localization while adding enough delay to miss an action window. A control can disappear or move before the agent responds.</p>
+    <p>ScreenSpot-Efficiency tests routine and time-sensitive grounding. <strong>H-GATE</strong> scores correctness together with latency relative to the time experts take on the same task.</p>
+  </div>
+</section>
+<section class="shell home-modules" aria-labelledby="explore-title">
+  <h2 id="explore-title">Explore the benchmark</h2>
+  <div class="module-grid">
+    <a class="module" href="benchmark/"><i class="module-symbol taxonomy-icon" aria-hidden="true"></i><h3>Benchmark statistics</h3><p>Task taxonomy, applications, platforms, and languages.</p></a>
+    <a class="module emphasis" href="leaderboard/"><i class="module-symbol ranking-icon" aria-hidden="true"></i><h3>Leaderboard</h3><p>Compare H-GATE, accuracy, and latency across seven GPU types.</p></a>
+    <a class="module" href="analysis/"><i class="module-symbol analysis-icon" aria-hidden="true"></i><h3>Analysis</h3><p>See where accuracy, timing, and inference settings change the results.</p></a>
+    <a class="module" href="samples/"><i class="module-symbol samples-icon" aria-hidden="true"></i><h3>Samples</h3><p>Play representative recordings and inspect their valid action windows.</p></a>
+  </div>
+</section>
+<section class="shell authors" aria-labelledby="paper-title">
+  <h2 id="paper-title">Time to Ground: Can GUI Grounding Match Human Efficiency?</h2>
+  <p>Chenhao Dang, Jiahe Song, Tonghan Wang, Xiaoce Wang, Li Meng, Chuang Wang, Hengrui Kang, Zhutao Lv, Junyan Ye, Conghui He, and Weijia Li</p>
+  <ul class="institution-list" aria-label="Featured institutions">
+    <li><img src="assets/logos/opendatalab.png" alt="OpenDataLab" width="151" height="29"></li>
+    <li><img src="assets/logos/sjtu.png" alt="" width="37" height="37"> Shanghai Jiao Tong University</li>
+    <li><img src="assets/logos/tsinghua.png" alt="" width="37" height="37"> Tsinghua University</li>
+  </ul>
+</section></main>
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div><a class="wordmark" href="./"><span class="brand-mark" aria-hidden="true"><i></i></span>ScreenSpot-Efficiency</a><p>A human-referenced GUI grounding benchmark</p></div>
+    <div class="footer-links"><a href="./assets/time-to-ground.pdf">Paper</a><a href="https://github.com/DANG-ai/ScreenSpot-Efficiency">GitHub</a></div>
+  </div>
+</footer>
+</body>
+</html>

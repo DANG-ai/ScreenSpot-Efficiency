@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ScreenSpot-Efficiency model results sortable by H-GATE, accuracy and latency across seven GPU types.">
+  <meta name="theme-color" content="#f6f8fa">
+  <title>Leaderboard · ScreenSpot-Efficiency</title>
+  <link rel="icon" href="../assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script type="module" src="../assets/leaderboard.js"></script>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="wordmark" href="../" aria-label="ScreenSpot-Efficiency home"><span class="brand-mark" aria-hidden="true"><i></i></span>ScreenSpot-Efficiency</a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="../benchmark/">Benchmark</a><a href="../leaderboard/" aria-current="page">Leaderboard</a><a href="../analysis/">Analysis</a><a href="../samples/">Samples</a></nav>
+    <a class="repo-link" href="https://github.com/DANG-ai/ScreenSpot-Efficiency">GitHub</a>
+  </div>
+</header>
+<main id="main"><section class="page-heading shell leaderboard-heading">
+  <p class="eyebrow"><a href="../">SS-E</a> <span aria-hidden="true">/</span> Leaderboard</p>
+  <h1>ScreenSpot-Efficiency Leaderboard</h1>
+  <p class="page-subtitle">Compare model results by human-referenced efficiency, accuracy, and response time.</p>
+</section>
+<section class="shell board">
+  <div class="human-card">
+    <div><p class="eyebrow"><span class="status-dot"></span> Measured human reference</p><h2>11 expert annotators</h2></div>
+    <dl><div><dt>H-GATE</dt><dd id="human-hgate"></dd></div><div><dt>Accuracy</dt><dd id="human-acc"></dd></div><div><dt>Mean latency</dt><dd id="human-time"></dd></div></dl>
+  </div>
+  <section class="board-frame" aria-label="ScreenSpot-Efficiency model results">
+    <form class="filterbar board-filters" id="board-filters">
+      <label>Search models <input type="search" id="model-search" placeholder="Model name"></label>
+      <label>GPU <select id="gpu"></select></label>
+      <label>Model family <select id="family"></select></label>
+      <label>Inference mode <select id="mode"></select></label>
+    </form>
+    <div class="board-toolbar">
+      <p id="board-summary" aria-live="polite"></p>
+      <div class="board-actions"><button class="button quiet" id="reset" form="board-filters" type="reset">Reset</button>
+      <button class="button quiet" id="export" type="button">Export CSV</button></div>
+    </div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable results table">
+      <table class="results"><caption class="sr-only">ScreenSpot-Efficiency results by model, GPU and inference setting</caption>
+        <thead><tr id="board-head"></tr></thead><tbody id="board-body"></tbody>
+      </table>
+    </div>
+    <div class="paging">
+      <label for="page-size">Rows <select id="page-size"><option>15</option><option>30</option><option>50</option></select></label>
+      <div class="paging-controls"><button class="button outline" id="previous" type="button">Previous</button>
+        <span id="page-position" aria-live="polite"></span><button class="button outline" id="next" type="button">Next</button></div>
+    </div>
+  </section>
+  <section class="board-notes" aria-labelledby="board-note-title">
+    <h2 id="board-note-title">How to read the metrics</h2>
+    <dl class="metric-definitions">
+      <div><dt>H-GATE</dt><dd>Efficiency on a 0–100 scale. Combines correctness and latency relative to each task’s expert time, including failed attempts.</dd></div>
+      <div><dt>Acc / Acc-S</dt><dd>Full spatiotemporal accuracy / accuracy based on spatial localization alone, in percent.</dd></div>
+      <div><dt>Acc@Human</dt><dd>Percentage of all tasks completed correctly within their expert reference time.</dd></div>
+      <div><dt>Mean / P95</dt><dd>Mean and 95th-percentile grounding latency in seconds over all attempts.</dd></div>
+    </dl>
+    <p>Each row is a reported model, GPU, and inference setting. The measured human H-GATE is 66.2. A score of 66.67 corresponds to completing every task correctly in its annotated time. Use the GPU filter to compare timing under the same deployment. See <a href="../assets/time-to-ground.pdf#page=25">Appendix D</a>, <a href="../assets/time-to-ground.pdf#page=53">Appendix F</a> and <a href="../assets/time-to-ground.pdf#page=55">Appendix G</a> for the reported results.</p>
+  </section>
+</section></main>
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div><a class="wordmark" href="../"><span class="brand-mark" aria-hidden="true"><i></i></span>ScreenSpot-Efficiency</a><p>A human-referenced GUI grounding benchmark</p></div>
+    <div class="footer-links"><a href="../assets/time-to-ground.pdf">Paper</a><a href="https://github.com/DANG-ai/ScreenSpot-Efficiency">GitHub</a></div>
+  </div>
+</footer>
+</body>
+</html>

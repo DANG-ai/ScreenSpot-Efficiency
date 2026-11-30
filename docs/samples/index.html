@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play representative ScreenSpot-Efficiency recordings and explore their action windows.">
+  <meta name="theme-color" content="#f6f8fa">
+  <title>Samples · ScreenSpot-Efficiency</title>
+  <link rel="icon" href="../assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script type="module" src="../assets/samples.js"></script>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="wordmark" href="../" aria-label="ScreenSpot-Efficiency home"><span class="brand-mark" aria-hidden="true"><i></i></span>ScreenSpot-Efficiency</a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="../benchmark/">Benchmark</a><a href="../leaderboard/">Leaderboard</a><a href="../analysis/">Analysis</a><a href="../samples/" aria-current="page">Samples</a></nav>
+    <a class="repo-link" href="https://github.com/DANG-ai/ScreenSpot-Efficiency">GitHub</a>
+  </div>
+</header>
+<main id="main"><section class="page-heading shell">
+  <p class="eyebrow"><a href="../">SS-E</a> <span aria-hidden="true">/</span> Samples</p>
+  <h1>Explore real grounding tasks</h1>
+  <p class="page-subtitle">Watch representative ScreenSpot-Efficiency recordings and inspect when each target is valid.</p>
+</section>
+<section class="shell sample-section" aria-label="Interactive sample gallery">
+  <div class="filterbar sample-controls">
+    <label>Search samples <input type="search" id="sample-search" placeholder="Search task or application"></label>
+    <label>Grounding mode <select id="sample-mode"><option value="">All modes</option><option value="routine">Routine</option><option value="timed">Time-sensitive</option></select></label>
+    <label>Platform <select id="sample-platform"><option value="">All platforms</option></select></label>
+  </div>
+  <p class="result-count" id="sample-count" aria-live="polite"></p>
+  <div id="sample-gallery" class="gallery"></div>
+</section></main>
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div><a class="wordmark" href="../"><span class="brand-mark" aria-hidden="true"><i></i></span>ScreenSpot-Efficiency</a><p>A human-referenced GUI grounding benchmark</p></div>
+    <div class="footer-links"><a href="../assets/time-to-ground.pdf">Paper</a><a href="https://github.com/DANG-ai/ScreenSpot-Efficiency">GitHub</a></div>
+  </div>
+</footer>
+</body>
+</html>

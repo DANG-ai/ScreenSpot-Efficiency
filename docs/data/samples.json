@@ -1,0 +1,278 @@
+[
+  {
+    "id": "0283",
+    "scenario": "E1",
+    "title": "Catch a carousel banner",
+    "instruction": "Click the large top banner for “505 Games 20 Years Sale”.",
+    "platform": "macOS",
+    "language": "English",
+    "duration": 13.2,
+    "expert": 1.68556653,
+    "windows": [
+      [
+        0.9,
+        3.8
+      ]
+    ],
+    "geometry": "Target regions"
+  },
+  {
+    "id": "1566",
+    "scenario": "B2",
+    "title": "Trace a contour in Photoshop",
+    "instruction": "Use Photoshop to outline the \"Rainbow arc\" in the current layer with as few points as possible, forming a tight convex polygon that fully encloses the visible object. Return the vertex coordinates in clockwise order in the original screenshot coordinate system.",
+    "platform": "Windows",
+    "language": "Chinese",
+    "duration": 5.0,
+    "expert": 2.4995274690000002,
+    "windows": [
+      [
+        0.0,
+        5.0
+      ]
+    ],
+    "geometry": "Target points"
+  },
+  {
+    "id": "5461",
+    "scenario": "F6",
+    "title": "Admit a participant",
+    "instruction": "Admit “Élodie Martin” from the waiting room.",
+    "platform": "Windows",
+    "language": "French",
+    "duration": 7.6,
+    "expert": 2.411064679,
+    "windows": [
+      [
+        1.6,
+        3.4
+      ],
+      [
+        3.4,
+        5.6
+      ]
+    ],
+    "geometry": "Target regions"
+  },
+  {
+    "id": "4776",
+    "scenario": "G1",
+    "title": "React to a moving target",
+    "instruction": "Click the mole with the dark blue hood.",
+    "platform": "Android",
+    "language": "English",
+    "duration": 4.792,
+    "expert": 3.0703352880000003,
+    "windows": [
+      [
+        2.454,
+        3.699
+      ]
+    ],
+    "geometry": "Target regions"
+  },
+  {
+    "id": "1995",
+    "scenario": "A1",
+    "title": "Reset a control in VLC",
+    "instruction": "Reset the Deinterlace filter settings.",
+    "platform": "Ubuntu",
+    "language": "Chinese",
+    "duration": 5.0,
+    "expert": 1.4509320190000001,
+    "windows": [
+      [
+        0.0,
+        5.0
+      ]
+    ],
+    "geometry": "Target regions"
+  },
+  {
+    "id": "8035",
+    "scenario": "A3",
+    "title": "Find the slide by its chart",
+    "instruction": "Only in the slide thumbnail pane on the left, click the thumbnail containing a blue zigzag line with two peaks.",
+    "platform": "Windows",
+    "language": "French",
+    "duration": 5.0,
+    "expert": 1.250925772,
+    "windows": [
+      [
+        0.0,
+        5.0
+      ]
+    ],
+    "geometry": "Target regions"
+  },
+  {
+    "id": "3037",
+    "scenario": "B1",
+    "title": "Locate crop corners in Blender",
+    "instruction": "Use Blender to crop the \"PhpStorm\" icon in the current image object. Return the top-left and bottom-right crop coordinates.",
+    "platform": "Windows",
+    "language": "German",
+    "duration": 5.0,
+    "expert": 1.367317871,
+    "windows": [
+      [
+        0.0,
+        5.0
+      ]
+    ],
+    "geometry": "Target points"
+  },
+  {
+    "id": "6641",
+    "scenario": "B3",
+    "title": "Locate a drag source and destination",
+    "instruction": "Drag “天文展示_説明.pdf” from File Explorer into the file list area in the open Google Drive folder “天文展示”.",
+    "platform": "Windows",
+    "language": "Japanese",
+    "duration": 5.0,
+    "expert": 2.434799929,
+    "windows": [
+      [
+        0.0,
+        5.0
+      ]
+    ],
+    "geometry": "Target regions"
+  },
+  {
+    "id": "5282",
+    "scenario": "C1",
+    "title": "Close tabs in order",
+    "instruction": "Click consecutively to close the following three WPS Presentation tabs in order: “更新履歴.pptx”, “学習計画.pptx”, and “会議資料.pptx”.",
+    "platform": "Windows",
+    "language": "Japanese",
+    "duration": 5.0,
+    "expert": 2.362516101,
+    "windows": [
+      [
+        0.0,
+        5.0
+      ]
+    ],
+    "geometry": "Target regions"
+  },
+  {
+    "id": "6887",
+    "scenario": "D3",
+    "title": "Spot inconsistent formatting",
+    "instruction": "Draw a box around each full paragraph with unusual spacing above it in “Umsetzungsnotizen”.",
+    "platform": "Windows",
+    "language": "German",
+    "duration": 5.0,
+    "expert": 2.436641192,
+    "windows": [
+      [
+        0.0,
+        5.0
+      ]
+    ],
+    "geometry": "Target regions"
+  },
+  {
+    "id": "7140",
+    "scenario": "D1",
+    "title": "Find the flagged field",
+    "instruction": "In “Inscription à un rendez-vous · 5412”, locate all input fields with explicit errors. Mark each complete input control, rather than the message text.",
+    "platform": "Windows",
+    "language": "French",
+    "duration": 5.0,
+    "expert": 1.2410839519999999,
+    "windows": [
+      [
+        0.0,
+        5.0
+      ]
+    ],
+    "geometry": "Target regions"
+  },
+  {
+    "id": "4822",
+    "scenario": "E6",
+    "title": "Catch an expiring undo",
+    "instruction": "Click “Annuler” to undo archiving the email with the subject “Terrain de badminton”.",
+    "platform": "Windows",
+    "language": "French",
+    "duration": 11.0,
+    "expert": 4.648732244,
+    "windows": [
+      [
+        3.616667,
+        7.016667
+      ]
+    ],
+    "geometry": "Target regions"
+  },
+  {
+    "id": "5730",
+    "scenario": "E3",
+    "title": "Skip when the control appears",
+    "instruction": "Click \"跳过\" while the advertisement control is fully visible.",
+    "platform": "Android",
+    "language": "Chinese",
+    "duration": 10.566666999999999,
+    "expert": 2.063064793,
+    "windows": [
+      [
+        0.0,
+        6.033333
+      ]
+    ],
+    "geometry": "Target regions"
+  },
+  {
+    "id": "4596",
+    "scenario": "E7",
+    "title": "Pause on the requested lyric",
+    "instruction": "当主歌词显示『还是学着把心门打开』时，点击中央暂停按钮。",
+    "platform": "iOS",
+    "language": "Chinese",
+    "duration": 5.0,
+    "expert": 3.331065052,
+    "windows": [
+      [
+        1.914,
+        4.94
+      ]
+    ],
+    "geometry": "Target regions"
+  },
+  {
+    "id": "8207",
+    "scenario": "F9",
+    "title": "Find a seat before it is taken",
+    "instruction": "在被其他人占用前，定位左侧 B 列从上往下第 1 个座位；它变灰后不再有效。",
+    "platform": "iPadOS",
+    "language": "Chinese",
+    "duration": 6.1,
+    "expert": 0.684072653,
+    "windows": [
+      [
+        0.0,
+        1.7
+      ]
+    ],
+    "geometry": "Target regions"
+  },
+  {
+    "id": "4735",
+    "scenario": "G1",
+    "title": "Locate six moving targets",
+    "instruction": "Click all cyan spheres.",
+    "platform": "Windows",
+    "language": "English",
+    "duration": 12.121,
+    "expert": 3.0669225929999997,
+    "windows": [
+      [
+        0.0,
+        12.121
+      ]
+    ],
+    "geometry": "Target regions"
+  }
+]
