@@ -171,6 +171,9 @@ function highlight(row) {
 
 function render({updateRuler = true} = {}) {
   filtered = selectRows();
+  for (const select of [family,mode]) {
+    select.nextElementSibling.textContent = select.selectedOptions[0].textContent;
+  }
   renderHeaders();
   for (const [key, th] of sortHeaders) {
     if (key === state.key) th.setAttribute('aria-sort', state.direction === 'asc' ? 'ascending' : 'descending');

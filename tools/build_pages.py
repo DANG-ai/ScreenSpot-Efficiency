@@ -7,8 +7,13 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
-SITE_REVISION = '?v=t03-samples'
+SITE_URL = 'https://dang-ai.github.io/ScreenSpot-Efficiency/'
+SITE_REVISION = '?v=t04-final'
 FILM_REVISION = '?v=t03-endcard'
+BENCHMARK_LEAD = (
+    'ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks '
+    'from real screen recordings, spanning 36 scenario types across diverse devices.'
+)
 PROJECT_RESOURCES = {
     'Paper': ('arxiv', None),
     'Code': ('github', None),
@@ -82,9 +87,9 @@ def sample_excerpt(sample, label):
         f'width="{(end - start) / duration:.4%}" height="6"/>'
         for start, end in sample['windows']
     )
-    timing = ', '.join(f'{start:g} to {end:g}' for start, end in sample['windows'])
+    timing = ', '.join(f'{start:.2f} to {end:.2f}' for start, end in sample['windows'])
     start, end = sample['windows'][0]
-    window_label = 'No time limit' if start == 0 and end == duration else f'Valid {start:g}–{end:g} s'
+    window_label = 'No time limit' if start == 0 and end == duration else f'Valid {start:.2f}–{end:.2f} s'
     window_center = (start + end) / (2 * duration)
     return f'''<figure class="home-sample">
       <p class="sample-kind">{label}</p>
@@ -101,9 +106,9 @@ def sample_excerpt(sample, label):
           <line class="timeline-expert" x1="{expert / duration:.4%}" y1="23" x2="{expert / duration:.4%}" y2="37"/>
           <text x="{expert / duration:.4%}" y="16" text-anchor="middle">Expert {expert:.2f} s</text>
           <line class="timeline-head" x1="0.5" y1="26" x2="0.5" y2="37"/>
-          <text class="timeline-label" x="0" y="54">0 s</text>
-          <text class="timeline-label timeline-window-label" x="{window_center:.4%}" y="54" text-anchor="middle">{window_label}</text>
-          <text class="timeline-label" x="100%" y="54" text-anchor="end">{duration:g} s</text>
+          <text class="timeline-label" x="0" y="54">0.0 s</text>
+          <text class="timeline-label" x="{window_center:.4%}" y="54" text-anchor="middle" data-center="{window_center:.6f}">{window_label}</text>
+          <text class="timeline-label" x="100%" y="54" text-anchor="end">{duration:.1f} s</text>
         </svg>
       </figcaption>
     </figure>'''
@@ -179,7 +184,7 @@ def home():
   <section class="intro-row grid" aria-labelledby="benchmark-summary">
     <h2 id="benchmark-summary">Benchmark</h2>
     <div class="intro-prose">
-      <p class="lead">ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks from real screen recordings, spanning 36 scenario types across diverse devices.</p>
+      <p class="lead">{BENCHMARK_LEAD}</p>
       <p>Its tasks cover routine grounding for fast localization in common operations and time-sensitive grounding for timely responses to interface changes and other participants’ actions. Every task is annotated with the mean completion time of 11 human experts.</p>
       <dl class="headline-numbers">{numbers}</dl>
       <div class="sample-pair">{sample_pair}</div>
@@ -233,7 +238,7 @@ def benchmark():
   <section class="benchmark-taxonomy" aria-labelledby="taxonomy-title">
     <h2 id="taxonomy-title">Scenario taxonomy</h2>
     <table class="taxonomy-table">
-      <thead><tr><th scope="col" class="taxonomy-id">ID</th><th scope="col">Scenario</th><th scope="col">Definition</th><th scope="col">Tasks</th></tr></thead>
+      <thead><tr><th scope="col" class="taxonomy-id">ID</th><th scope="col">Scenario</th><th scope="col">Definition</th><th scope="col"><span class="taxonomy-task-label">Tasks</span></th></tr></thead>
     </table>
   </section>
   <div class="benchmark-distributions">
@@ -265,8 +270,10 @@ def leaderboard():
     <div id="gpu-switch" class="text-switch" role="group" aria-label="GPU"></div>
     <div class="ranking-filter-row">
       <label class="ranking-search"><span class="sr-only">Search models</span><input type="search" id="model-search" placeholder="Search models"></label>
-      <label><span class="sr-only">Model family</span><select id="family"></select></label>
-      <label><span class="sr-only">Inference mode</span><select id="mode"></select></label>
+      <div class="ranking-selectors">
+        <label class="ranking-select"><span class="sr-only">Model family</span><select id="family"></select><span class="ranking-select-width" aria-hidden="true"></span></label>
+        <label class="ranking-select"><span class="sr-only">Inference mode</span><select id="mode"></select><span class="ranking-select-width" aria-hidden="true"></span></label>
+      </div>
       <div class="ranking-tools"><p id="board-summary" aria-live="polite"></p>
         <button class="text-control" id="reset" type="reset" hidden>Reset</button>
         <a id="export" download="screenspot-efficiency-results.csv">Download CSV</a>
@@ -420,7 +427,7 @@ def samples():
 </section>'''
 
 
-def page(route, title, description, content):
+def page(route, title, content):
     root = './' if route == '' else '../'
     current_page = ' aria-current="page"'
     links = ''.join(
@@ -432,7 +439,8 @@ def page(route, title, description, content):
     }.get(route)
     asset_version = SITE_REVISION
     javascript = f'  <script type="module" src="{root}assets/{script}{asset_version}"></script>\n' if script else ''
-    full_title = f'{title} · {NAME}' if route else f'Time to Ground · {NAME}'
+    full_title = f'{title} · {NAME}'
+    page_url = SITE_URL + (f'{route}/' if route else '')
     preload = (
         f'  <link rel="preload" href="{root}assets/fonts/mona-sans.woff2" '
         'as="font" type="font/woff2" crossorigin>\n'
@@ -448,8 +456,16 @@ def page(route, title, description, content):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="{description}">
+  <meta name="description" content="{BENCHMARK_LEAD}">
   <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="{full_title}">
+  <meta property="og:description" content="{BENCHMARK_LEAD}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{page_url}">
+  <meta property="og:image" content="{SITE_URL}assets/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <title>{full_title}</title>
   <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
 {preload}  <link rel="stylesheet" href="{root}assets/site.css{asset_version}">
@@ -476,15 +492,15 @@ def page(route, title, description, content):
 
 def main():
     entries = [
-        ('', 'Time to Ground', 'ScreenSpot-Efficiency evaluates GUI grounding accuracy and latency against human experts.', home),
-        ('benchmark', 'Benchmark', 'ScreenSpot-Efficiency task taxonomy, domains, languages and platform statistics.', benchmark),
-        ('leaderboard', 'Leaderboard', 'ScreenSpot-Efficiency model results sortable by H-GATE, accuracy and latency across seven GPU types.', leaderboard),
-        ('analysis', 'Analysis', 'Research findings on GUI grounding efficiency and comparison to human experts.', analysis),
-        ('samples', 'Samples', 'Play representative ScreenSpot-Efficiency recordings and explore their action windows.', samples),
+        ('', 'Time to Ground', home),
+        ('benchmark', 'Benchmark', benchmark),
+        ('leaderboard', 'Leaderboard', leaderboard),
+        ('analysis', 'Analysis', analysis),
+        ('samples', 'Samples', samples),
     ]
-    for route, title, description, content in entries:
+    for route, title, content in entries:
         (SITE / route).mkdir(parents=True, exist_ok=True)
-        (SITE / route / 'index.html').write_text(page(route, title, description, content()), encoding='utf-8')
+        (SITE / route / 'index.html').write_text(page(route, title, content()), encoding='utf-8')
     (SITE / '.nojekyll').touch()
 
 

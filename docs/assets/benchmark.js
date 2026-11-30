@@ -176,9 +176,11 @@ function renderTable({categories,scenarios}) {
       name.scope = 'row';
       const count = node('td','taxonomy-count');
       const countValue = node('span','taxonomy-task-value');
-      const bar = svg('svg',{width:'100%',height:2,'aria-hidden':'true',class:'taxonomy-task-bar'+(timed?' timed':'')});
-      bar.append(line(0,1,row.tasks/maximum*100+'%',1,'taxonomy-task-fill'));
-      countValue.append(bar,node('span','',integer.format(row.tasks)));
+      const barAnchor = node('span','taxonomy-task-bar-anchor');
+      const bar = svg('svg',{height:2,'aria-hidden':'true',class:'taxonomy-task-bar'+(timed?' timed':'')});
+      bar.append(line((1-row.tasks/maximum)*100+'%',1,'100%',1,'taxonomy-task-fill'));
+      barAnchor.append(bar);
+      countValue.append(barAnchor,node('span','taxonomy-task-number',integer.format(row.tasks)));
       count.append(countValue);
       tr.append(node('td','taxonomy-id',row.id),name,node('td','taxonomy-definition',row.description),count);
       body.append(tr);

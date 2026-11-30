@@ -3,12 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ScreenSpot-Efficiency model results sortable by H-GATE, accuracy and latency across seven GPU types.">
+  <meta name="description" content="ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks from real screen recordings, spanning 36 scenario types across diverse devices.">
   <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Leaderboard · ScreenSpot-Efficiency">
+  <meta property="og:description" content="ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks from real screen recordings, spanning 36 scenario types across diverse devices.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dang-ai.github.io/ScreenSpot-Efficiency/leaderboard/">
+  <meta property="og:image" content="https://dang-ai.github.io/ScreenSpot-Efficiency/assets/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <title>Leaderboard · ScreenSpot-Efficiency</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../assets/site.css?v=t03-samples">
-  <script type="module" src="../assets/leaderboard.js?v=t03-samples"></script>
+  <link rel="stylesheet" href="../assets/site.css?v=t04-final">
+  <script type="module" src="../assets/leaderboard.js?v=t04-final"></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
@@ -38,8 +46,10 @@
     <div id="gpu-switch" class="text-switch" role="group" aria-label="GPU"></div>
     <div class="ranking-filter-row">
       <label class="ranking-search"><span class="sr-only">Search models</span><input type="search" id="model-search" placeholder="Search models"></label>
-      <label><span class="sr-only">Model family</span><select id="family"></select></label>
-      <label><span class="sr-only">Inference mode</span><select id="mode"></select></label>
+      <div class="ranking-selectors">
+        <label class="ranking-select"><span class="sr-only">Model family</span><select id="family"></select><span class="ranking-select-width" aria-hidden="true"></span></label>
+        <label class="ranking-select"><span class="sr-only">Inference mode</span><select id="mode"></select><span class="ranking-select-width" aria-hidden="true"></span></label>
+      </div>
       <div class="ranking-tools"><p id="board-summary" aria-live="polite"></p>
         <button class="text-control" id="reset" type="reset" hidden>Reset</button>
         <a id="export" download="screenspot-efficiency-results.csv">Download CSV</a>

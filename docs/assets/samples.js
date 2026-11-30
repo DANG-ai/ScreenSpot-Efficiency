@@ -11,11 +11,9 @@ const timeline = byId('sample-player-timeline');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const modeOf = (sample) => sample.scenario[0] >= 'E' ? 'timed' : 'routine';
 const asset = (id,ext) => new URL('media/'+id+'.'+ext, import.meta.url).href;
-const formatTime = new Intl.NumberFormat('en-US',{maximumFractionDigits:3});
-const shortTime = (value) => formatTime.format(value);
-const clockFormat = new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
+const clipTime = value => value.toFixed(1);
 const validWindow = sample => modeOf(sample)==='routine' ? 'No time limit'
-  : sample.windows.map(([start,end])=>shortTime(start)+'–'+shortTime(end)).join(', ')+' s';
+  : sample.windows.map(([start,end])=>start.toFixed(2)+'–'+end.toFixed(2)).join(', ')+' s';
 const speed = 2;
 const filters = {mode:'',platform:''};
 let samples, scenarios;
@@ -57,22 +55,22 @@ function updatePlayhead() {
   head.setAttribute('x1',percent);
   head.setAttribute('x2',percent);
   seek.value=time;
-  clock.textContent=clockFormat.format(time)+' / '+shortTime(selected.duration)+' s';
-  seek.setAttribute('aria-valuetext',second(time)+' of '+shortTime(selected.duration)+' s');
+  clock.textContent=clipTime(time)+' / '+clipTime(selected.duration)+' s';
+  seek.setAttribute('aria-valuetext',clipTime(time)+' of '+clipTime(selected.duration)+' s');
 }
 
 function renderTimeline(sample) {
   const {windows,duration,expert} = sample;
   const windowLabel = modeOf(sample)==='routine'?validWindow(sample):'Valid '+validWindow(sample);
   const plot=svg('svg',{class:'home-timeline',width:'100%',height:60,role:'img',
-    'aria-label':windowLabel+'. Expert mean completion time '+second(expert)+'. Total duration '+shortTime(duration)+' seconds.'});
+    'aria-label':windowLabel+'. Expert mean completion time '+second(expert)+'. Total duration '+clipTime(duration)+' seconds.'});
   const pct = (value)=>value/duration*100+'%';
   const positionedText=(position,y,text,className,anchor='middle')=>svg('text',
     {x:position,y,class:className,'text-anchor':anchor},text);
   const expertLabel=positionedText(pct(expert),16,'Expert '+second(expert),'');
   const windowText=positionedText('50%',54,windowLabel,'timeline-label');
-  const startText=positionedText(0,54,'0 s','timeline-label','start');
-  const endText=positionedText('100%',54,shortTime(duration)+' s','timeline-label','end');
+  const startText=positionedText(0,54,'0.0 s','timeline-label','start');
+  const endText=positionedText('100%',54,clipTime(duration)+' s','timeline-label','end');
   head=line(.5,26,.5,37,'timeline-head');
   plot.append(svg('rect',{class:'timeline-track',y:29,width:'100%',height:6}),
     ...windows.map(([start,end])=>svg('rect',{class:'valid-window',x:pct(start),y:29,width:pct(end-start),height:6})),
@@ -137,7 +135,7 @@ function setSelection(sample,play=false) {
   byId('sample-expert').textContent=second(sample.expert);
   byId('sample-grounding').textContent=modeOf(sample)==='routine'?'Routine':'Time-sensitive';
   byId('sample-valid').textContent=validWindow(sample);
-  byId('sample-length').textContent=shortTime(sample.duration)+' s';
+  byId('sample-length').textContent=clipTime(sample.duration)+' s';
   player.poster=asset(sample.id,'jpg');
   player.src=asset(sample.id,'mp4');
   player.playbackRate=speed;

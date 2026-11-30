@@ -54,7 +54,22 @@ function setUpFilm() {
 
 function setUpExcerpts() {
   for (const video of document.querySelectorAll('.sample-recording video')) {
-    const head = video.closest('figure').querySelector('.timeline-head');
+    const plot = video.closest('figure').querySelector('.home-timeline');
+    const head = plot.querySelector('.timeline-head');
+    const [,startLabel,windowLabel,endLabel] = plot.querySelectorAll('text');
+    function positionWindowLabel() {
+      const width = plot.clientWidth;
+      const half = windowLabel.getComputedTextLength() / 2;
+      const left = startLabel.getComputedTextLength() + half + 8;
+      const right = width - endLabel.getComputedTextLength() - half - 8;
+      const desired = Number(windowLabel.dataset.center) * width;
+      const fits = left <= right;
+      windowLabel.setAttribute('x', fits ? Math.max(left, Math.min(right, desired)) : width / 2);
+      windowLabel.setAttribute('y', fits ? 54 : 74);
+      plot.setAttribute('height', fits ? 60 : 80);
+    }
+    new ResizeObserver(positionWindowLabel).observe(plot);
+    document.fonts.ready.then(positionWindowLabel);
     let visible = false;
     let pendingFrame;
     function updateHead() {

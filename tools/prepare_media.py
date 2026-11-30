@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 PROJECT = Path(__file__).resolve().parents[1]
 ASSETS = PROJECT / 'docs/assets'
@@ -318,12 +318,16 @@ def end_card(mosaic_image):
     return field
 
 
-def generate_animation(dataset, staging):
+def generate_animation(dataset, staging, social_only=False):
     active_frames = math.ceil(TITLE_START * MOSAIC_FPS)
     layouts = [tile_layout(index / MOSAIC_FPS) for index in range(active_frames)]
     clips = prepare_tiles(dataset, staging, layouts)
-    opening = render_mosaic(layouts[0], clips, 0)
     overview = render_mosaic(layouts[-1], clips, len(layouts) - 1)
+    share_mosaic = ImageOps.fit(overview, (1200, 630), method=Image.Resampling.LANCZOS)
+    end_card(share_mosaic).save(ASSETS / 'social-preview.png', optimize=True)
+    if social_only:
+        return
+    opening = render_mosaic(layouts[0], clips, 0)
     title = end_card(overview)
     stem = f'intro-motion-{PLAYBACK_SPEED:g}x'
     opening.save(MEDIA / f'{stem}-cover.webp', 'WEBP', quality=86)
@@ -369,11 +373,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('dataset', type=Path)
     parser.add_argument('staging', type=Path)
-    parser.add_argument('--intro-only', action='store_true', help='Preserve the sample gallery')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--intro-only', action='store_true', help='Preserve the sample gallery')
+    mode.add_argument('--social-only', action='store_true', help='Render only the sharing preview')
     args = parser.parse_args()
     args.staging.mkdir(parents=True, exist_ok=True)
     MEDIA.mkdir(parents=True, exist_ok=True)
-    generate_animation(args.dataset, args.staging)
+    generate_animation(args.dataset, args.staging, social_only=args.social_only)
+    if args.social_only:
+        return
     print(f'Generated the opening animation with {MOSAIC_SIDE ** 2} unique samples.', flush=True)
     if args.intro_only:
         return

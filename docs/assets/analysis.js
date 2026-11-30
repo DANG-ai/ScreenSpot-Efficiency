@@ -98,8 +98,9 @@ function axes(graphic,{left,right,top,bottom,x,y,xticks,yticks,xTitle='',yTitle=
 
 function accuracyScatter({results,human}) {
   const models=results.filter(row=>row.gpu==='H200'&&row.time>0&&row.acc!=null);
-  const leaders=new Set(models.toSorted((a,b)=>b.hgate-a.hgate).slice(0,3));
-  const entries=[...models,{...human,model:'Human experts',isHuman:true}];
+  const leaders=models.toSorted((a,b)=>b.hgate-a.hgate).slice(0,3);
+  const expert={...human,model:'Human experts',isHuman:true};
+  const entries=[...models,expert];
   plotFigure(byId('accuracy-plot'),466,'Accuracy versus mean latency for H200 configurations. The leading model has 42.2% accuracy at 1.45 seconds. Human experts achieve 99.0% at 2.35 seconds.',(g,w,h)=>{
     const left=48,right=w-23,top=32,bottom=h-54;
     const logs=entries.map(row=>Math.log2(row.time));
@@ -109,18 +110,48 @@ function accuracyScatter({results,human}) {
     const steps=Array.from({length:max-min+1},(_,i)=>2**(min+i));
     axes(g,{left,right,top,bottom,x,y,xticks:w<540?steps.filter((_,i)=>i%2===0):steps,
       yticks:[0,25,50,75,100],xTitle:'Mean latency (s, log scale)',yTitle:'Accuracy (%)'});
-    return entries.map(row=>{
+    const positions=entries.map(row=>{
       const px=x(row.time),py=y(row.acc);
       const mark=point(px,py,row.isHuman?5:3.5,row.isHuman?'chart-point chart-human':'chart-point chart-muted-point');
       g.append(mark);
-      if(row.isHuman||leaders.has(row)) {
-        const text=row.isHuman?'Human experts':row.model;
-        const direction = px+text.length*7>w-10 ? -1 : 1;
-        g.append(label(px+direction*9,py-8,text,row.isHuman?'chart-direct chart-human-label':'chart-direct',direction>0?'start':'end'));
-      }
       const detail=[row.model,row.mode,row.acc.toFixed(1)+'% accuracy',row.time.toFixed(2)+' s mean latency'].filter(Boolean).join(' · ');
       return {x:px,y:py,mark,description:detail};
     });
+    const directlyLabeled=matchMedia('(max-width: 767px)').matches?leaders.slice(0,1):leaders;
+    const labelBoxes=[];
+    for (const row of [...directlyLabeled,expert]) {
+      const {x:px,y:py}=positions[entries.indexOf(row)];
+      const text=label(0,0,row.model,row.isHuman?'chart-direct chart-human-label':'chart-direct','start');
+      g.append(text);
+      const {x:offsetX,y:offsetY,width,height}=text.getBBox();
+      const directions=[[1,-1],[-1,-1],[1,1],[-1,1]];
+      const candidates=[8,14,20,28,38,50].flatMap(gap=>directions.map(([horizontal,vertical])=>{
+        const x=horizontal>0?px+gap:px-gap-width;
+        const y=vertical>0?py+gap:py-gap-height;
+        return {x,y,right:x+width,bottom:y+height,gap,horizontal,vertical};
+      }));
+      const box=candidates.find(candidate=>candidate.x>=left && candidate.right<=w-8 &&
+        candidate.y>=top-2 && candidate.bottom<=bottom &&
+        positions.every(p=>p.x+7<candidate.x || p.x-7>candidate.right ||
+          p.y+7<candidate.y || p.y-7>candidate.bottom) &&
+        labelBoxes.every(other=>other.right+4<candidate.x || other.x-4>candidate.right ||
+          other.bottom+4<candidate.y || other.y-4>candidate.bottom));
+      if (!box) {
+        text.remove();
+        continue;
+      }
+      text.setAttribute('x',box.x-offsetX);
+      text.setAttribute('y',box.y-offsetY);
+      if (box.gap!==8 || box.horizontal!==1 || box.vertical!==-1) {
+        const radius=row.isHuman?5:3.5;
+        const inset=(radius+1)/Math.SQRT2;
+        const endX=box.horizontal>0?box.x-2:box.right+2;
+        const endY=box.vertical>0?box.y-2:box.bottom+2;
+        g.insertBefore(line(px+box.horizontal*inset,py+box.vertical*inset,endX,endY,'chart-label-leader'),text);
+      }
+      labelBoxes.push(box);
+    }
+    return positions;
   });
 }
 
@@ -229,7 +260,7 @@ function setUpNavigation() {
 }
 
 try {
-  const [board,paper]=await Promise.all([data('leaderboard'),data('analysis')]);
+  const [board,paper]=await Promise.all([data('leaderboard'),data('analysis'),document.fonts.ready]);
   accuracyScatter(board);
   pairedPlot(byId('temporal-plot'),paper.main.toSorted((a,b)=>b.acc-a.acc).map(row=>({model:row.model,start:row.accS,end:row.acc})));
   pairedPlot(byId('zoom-plot'),Object.entries(paper.zoom).sort((a,b)=>b[1].Default.hgate-a[1].Default.hgate).map(([model,pair])=>({model,start:pair.Default.hgate,end:pair['Zoom-in'].hgate})),true);
