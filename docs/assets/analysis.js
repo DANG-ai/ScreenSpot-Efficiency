@@ -98,9 +98,9 @@ function axes(graphic,{left,right,top,bottom,x,y,xticks,yticks,xTitle='',yTitle=
 
 function accuracyScatter({results,human}) {
   const models=results.filter(row=>row.gpu==='H200'&&row.time>0&&row.acc!=null);
-  const best=models.reduce((a,b)=>a.hgate>=b.hgate?a:b);
+  const leaders=new Set(models.toSorted((a,b)=>b.hgate-a.hgate).slice(0,3));
   const entries=[...models,{...human,model:'Human experts',isHuman:true}];
-  plotFigure(byId('accuracy-plot'),320,'Accuracy versus mean latency for H200 configurations. The leading model has 42.2% accuracy at 1.45 seconds. Human experts achieve 99.0% at 2.35 seconds.',(g,w,h)=>{
+  plotFigure(byId('accuracy-plot'),466,'Accuracy versus mean latency for H200 configurations. The leading model has 42.2% accuracy at 1.45 seconds. Human experts achieve 99.0% at 2.35 seconds.',(g,w,h)=>{
     const left=48,right=w-23,top=32,bottom=h-54;
     const logs=entries.map(row=>Math.log2(row.time));
     const min=Math.floor(Math.min(...logs)),max=Math.ceil(Math.max(...logs));
@@ -111,12 +111,12 @@ function accuracyScatter({results,human}) {
       yticks:[0,25,50,75,100],xTitle:'Mean latency (s, log scale)',yTitle:'Accuracy (%)'});
     return entries.map(row=>{
       const px=x(row.time),py=y(row.acc);
-      const mark=point(px,py,row.isHuman||row===best?5:2.7,row.isHuman?'chart-point chart-human':row===best?'chart-point':'chart-point chart-muted-point');
+      const mark=point(px,py,row.isHuman?5:3.5,row.isHuman?'chart-point chart-human':'chart-point chart-muted-point');
       g.append(mark);
-      if(row.isHuman||row===best) {
+      if(row.isHuman||leaders.has(row)) {
         const text=row.isHuman?'Human experts':row.model;
         const direction = px+text.length*7>w-10 ? -1 : 1;
-        g.append(label(px+direction*9,py-7,text,row.isHuman?'chart-direct chart-human-label':'chart-direct',direction>0?'start':'end'));
+        g.append(label(px+direction*9,py-8,text,row.isHuman?'chart-direct chart-human-label':'chart-direct',direction>0?'start':'end'));
       }
       const detail=[row.model,row.mode,row.acc.toFixed(1)+'% accuracy',row.time.toFixed(2)+' s mean latency'].filter(Boolean).join(' · ');
       return {x:px,y:py,mark,description:detail};
@@ -126,14 +126,15 @@ function accuracyScatter({results,human}) {
 
 function pairedPlot(figure, rows, zoom=false) {
   const rowHeight=zoom?30:22;
-  const height=rows.length*rowHeight+70;
+  const height=rows.length*rowHeight+(zoom?70:94);
   const description=zoom
     ? 'For every paired H200 comparison, H-GATE is lower after zooming in.'
     : 'Full accuracy is lower than spatial accuracy for every configuration in the paper’s main results table.';
   plotFigure(figure,height,description,(g,w,h)=>{
-    const left=w<500?135:193,right=w-20,top=12,bottom=h-53;
-    const x=linear(left,right,0,60);
-    axes(g,{left,right,top,bottom,x,xticks:w<500?[0,20,40,60]:[0,10,20,30,40,50,60],
+    const left=w<500?135:193,right=w-20,top=zoom?12:36,bottom=h-53;
+    const x=linear(left,right,zoom?10:0,zoom?45:60);
+    const ticks=zoom?(w<500?[10,20,30,45]:[10,15,20,25,30,35,40,45]):(w<500?[0,20,40,60]:[0,10,20,30,40,50,60]);
+    axes(g,{left,right,top,bottom,x,xticks:ticks,
       xTitle:zoom?'H-GATE':'Accuracy (%)'});
     g.append(line(left,top,left,bottom,'chart-axis'));
     return rows.map(({model,start,end},index)=>{
@@ -152,6 +153,9 @@ function pairedPlot(figure, rows, zoom=false) {
       if (zoom && w>=640) {
         g.append(label(endX-8,py+4,end.toFixed(2),'chart-tick','end'),
           label(startX+8,py+4,start.toFixed(2),'chart-tick','start'));
+      } else if (!zoom && index===0) {
+        g.append(label(endX-3,py-9,'Acc','chart-direct','end'),
+          label(startX+3,py-9,'Acc-S','chart-direct','start'));
       }
       const detail=zoom
         ? model+' · Default '+start.toFixed(2)+' · Zoom-in '+end.toFixed(2)+' H-GATE'
@@ -174,22 +178,19 @@ function smallSeries(container,title,rows,options) {
     g.append(svg('polyline',{points:rows.map(row=>x(row.x)+','+y(row.y)).join(' '),class:'chart-series-line'}));
     return rows.map(row=>{
       const px=x(row.x),py=y(row.y);
-      const mark=point(px,py,3.5);
+      const mark=point(px,py,3.5,row.open?'chart-point chart-open':'chart-point');
       g.append(mark);
-      if(row.direct) {
-        const offset=row.x===start?8:row.x===end?-8:0;
-        const anchor=offset>0?'start':offset<0?'end':'middle';
-        g.append(label(px+offset,py-9,row.direct,'chart-direct',anchor));
-      }
+      if(row.direct) g.append(label(px,py-8,row.direct,'chart-direct series-point-label'));
       return {x:px,y:py,mark,description:row.detail};
     });
   });
 }
 
 function budgetPlots(budgets) {
-  for(const [name, rows] of Object.entries(budgets)) {
+  for(const [index, [name, rows]] of Object.entries(budgets).entries()) {
     smallSeries(byId('budget-plots'),name,[...rows].reverse().map(row=>({
-      x:row.ratio,y:row.hgate,
+      x:row.ratio,y:row.hgate,open:row.ratio===1,
+      direct:index===0&&row.ratio===1?'Default':undefined,
       detail:integer.format(row.tokens)+' mean input tokens · '+row.hgate.toFixed(1)+' H-GATE · '+row.acc.toFixed(1)+'% accuracy · '+row.time.toFixed(2)+' s'
     })),{min:28,max:38,ticks:[28,30,32,34,36,38],start:.125,end:1,xticks:[.125,.25,.5,.75,1],
       formatX:v=>v*100+'%',xTitle:'Token budget (% of default)',description:name+' H-GATE at each visual-token budget on H200.'});
@@ -230,8 +231,8 @@ function setUpNavigation() {
 try {
   const [board,paper]=await Promise.all([data('leaderboard'),data('analysis')]);
   accuracyScatter(board);
-  pairedPlot(byId('temporal-plot'),paper.main.map(row=>({model:row.model,start:row.accS,end:row.acc})));
-  pairedPlot(byId('zoom-plot'),Object.entries(paper.zoom).map(([model,pair])=>({model,start:pair.Default.hgate,end:pair['Zoom-in'].hgate})),true);
+  pairedPlot(byId('temporal-plot'),paper.main.toSorted((a,b)=>b.acc-a.acc).map(row=>({model:row.model,start:row.accS,end:row.acc})));
+  pairedPlot(byId('zoom-plot'),Object.entries(paper.zoom).sort((a,b)=>b[1].Default.hgate-a[1].Default.hgate).map(([model,pair])=>({model,start:pair.Default.hgate,end:pair['Zoom-in'].hgate})),true);
   budgetPlots(paper.budgets);
   hardwarePlots(board.results);
   setUpNavigation();

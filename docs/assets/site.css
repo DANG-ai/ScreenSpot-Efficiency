@@ -473,7 +473,7 @@ th[aria-sort="descending"] .order-down { border-top-color: var(--ink); }
 .analysis-article { width: min(1040px,100%); min-width: 0; justify-self: center; }
 .research-section { border-top: 1px solid var(--ink); padding-top: 40px; scroll-margin-top: 24px; }
 .research-section + .research-section, .research-notes { margin-top: 96px; }
-.research-prose { width: min(680px,100%); margin-inline: auto; }
+.research-prose { width: min(680px,100%); }
 .research-prose p { margin-top: 16px; }
 .research-figure { margin-top: 40px; }
 .research-figure h3 { margin-bottom: 12px; }
@@ -489,9 +489,10 @@ th[aria-sort="descending"] .order-down { border-top-color: var(--ink); }
 .chart-tick { fill: var(--ink-2); font-size: 12.5px; }
 .chart-axis-label, .chart-direct { fill: var(--ink); font-size: 12.5px; font-weight: 520; }
 .chart-human-label { fill: var(--human); }
+.series-point-label { stroke: var(--paper); stroke-width: 3px; paint-order: stroke; }
 .chart-point { fill: var(--ink); }
 .chart-human { fill: var(--human); }
-.chart-muted-point { opacity: .58; }
+.chart-muted-point { opacity: .55; }
 .chart-open { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
 .chart-pair-line, .chart-series-line { stroke: var(--ink); stroke-width: 1; fill: none; }
 .chart-point.chart-highlight { opacity: 1; stroke: var(--ink); stroke-width: 2; }

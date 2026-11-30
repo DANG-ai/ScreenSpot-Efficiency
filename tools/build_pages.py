@@ -7,7 +7,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
-SITE_REVISION = '?v=t03-benchmark'
+SITE_REVISION = '?v=t03-analysis'
 FILM_REVISION = '?v=t02-endcard'
 PROJECT_RESOURCES = {
     'Paper': ('arxiv', None),
@@ -299,7 +299,7 @@ def leaderboard():
 
 def analysis():
     return '''<section class="page-heading shell">
-  <h1>Where grounding loses time</h1>
+  <h1>Analysis</h1>
   <p class="page-subtitle">What ScreenSpot-Efficiency reveals about temporal validity, inference strategies, and the choice of hardware.</p>
 </section>
 <div class="analysis-layout shell">
@@ -321,7 +321,7 @@ def analysis():
       </figure>
       <figure class="research-figure" id="temporal-plot">
         <h3>Spatial localization and full accuracy</h3>
-        <figcaption>Acc-S is shown with open markers. Acc is shown with solid markers. Configurations are from the main results table.</figcaption>
+        <figcaption>Configurations are from the main results table.</figcaption>
       </figure>
     </section>
     <section class="research-section" id="inference">
@@ -348,10 +348,10 @@ def analysis():
       <div class="research-figure">
         <h3>Two configurations with similar overall accuracy</h3>
         <table class="research-table">
-          <thead><tr><th scope="col">Model</th><th scope="col">Acc</th><th scope="col">Mean (s)</th><th scope="col">Acc@Human</th><th scope="col">H-GATE</th></tr></thead>
+          <thead><tr><th scope="col">Model</th><th scope="col">Acc (%)</th><th scope="col">Mean (s)</th><th scope="col">Acc@Human (%)</th><th scope="col">H-GATE</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Holo2-4B-T</th><td>18.0%</td><td>3.32</td><td>16.38%</td><td>33.5</td></tr>
-            <tr><th scope="row">OpenCUA-72B</th><td>18.2%</td><td>3.14</td><td>2.45%</td><td>23.3</td></tr>
+            <tr><th scope="row">Holo2-4B-T</th><td><span class="decimal-value"><span>18</span><span>.0</span></span></td><td><span class="decimal-value"><span>3</span><span>.32</span></span></td><td><span class="decimal-value"><span>16</span><span>.38</span></span></td><td><span class="decimal-value"><span>33</span><span>.5</span></span></td></tr>
+            <tr><th scope="row">OpenCUA-72B</th><td><span class="decimal-value"><span>18</span><span>.2</span></span></td><td><span class="decimal-value"><span>3</span><span>.14</span></span></td><td><span class="decimal-value"><span>2</span><span>.45</span></span></td><td><span class="decimal-value"><span>23</span><span>.3</span></span></td></tr>
           </tbody>
         </table>
       </div>
