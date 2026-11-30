@@ -6,8 +6,9 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
+PAPER_URL = None
 PROJECT_RESOURCES = (
-    ('Paper', 'arxiv', 'assets/time-to-ground.pdf'),
+    ('Paper', 'arxiv', PAPER_URL),
     ('Code', 'github', None),
     ('Hugging Face', 'hugging-face', None),
 )
@@ -114,7 +115,7 @@ def benchmark():
 <section class="shell section-stack">
   <section class="panel mode-panel" aria-labelledby="mode-label">
     <div class="section-head"><div><h2 id="mode-label">Two grounding modes</h2><p>Target location and timing are evaluated together when an action window applies.</p></div>
-      <a class="text-link" href="../assets/time-to-ground.pdf#page=4">Paper §3</a></div>
+      <span class="paper-reference">Paper §3</span></div>
     <div class="mode-bar" aria-label="Routine 56.21 percent, time-sensitive 43.79 percent"><span></span><span></span></div>
     <div class="mode-columns">
       <section><div class="mode-title"><span class="chart-key"></span><h3>Routine</h3><strong>5,149 <small>56.21%</small></strong></div><p>Localize a control, region, or ordered series of targets in a common operation. 13 scenario types.</p></section>
@@ -176,7 +177,7 @@ def leaderboard():
       <div><dt>Acc@Human</dt><dd>Percentage of all tasks completed correctly within their expert reference time.</dd></div>
       <div><dt>Mean / P95</dt><dd>Mean and 95th-percentile grounding latency in seconds over all attempts.</dd></div>
     </dl>
-    <p>Each row is a reported model, GPU, and inference setting. The measured human H-GATE is 66.2. A score of 66.67 corresponds to completing every task correctly in its annotated time. Use the GPU filter to compare timing under the same deployment. See <a href="../assets/time-to-ground.pdf#page=25">Appendix D</a>, <a href="../assets/time-to-ground.pdf#page=53">Appendix F</a> and <a href="../assets/time-to-ground.pdf#page=55">Appendix G</a> for the reported results.</p>
+    <p>Each row is a reported model, GPU, and inference setting. The measured human H-GATE is 66.2. A score of 66.67 corresponds to completing every task correctly in its annotated time. Use the GPU filter to compare timing under the same deployment. See Appendix D, Appendix F and Appendix G for the reported results.</p>
   </section>
 </section>'''
 
@@ -204,7 +205,7 @@ def analysis():
       <h2>Accuracy drops when timing counts.</h2>
       <p>The strongest H200 result reported for ScreenSpot-Efficiency reaches 42.2% accuracy and 43.0 H-GATE. The human reference is 99.0% accuracy and 66.2 H-GATE.</p>
       <p>For every model configuration shown in the main results table, imposing the valid action window reduces spatial accuracy by 5.5–14.3 percentage points.</p>
-      <a class="text-link" href="../assets/time-to-ground.pdf#page=6">Paper §4.2</a>
+      <span class="paper-reference">Paper §4.2</span>
     </div>
     <div class="panel chart-panel"><h3>SS-E accuracy on H200</h3><p>Qwen3.5-397B-A17B and the measured human reference</p>
     ''' + bars([('Model · spatial', 50.8, 'blue'), ('Model · full', 42.2, 'warm'), ('Human · full', 99.0, 'green')], 100, '{:.1f}%') + '''
@@ -216,7 +217,7 @@ def analysis():
       <h2>Extra computation can miss the window.</h2>
       <p>Extended reasoning usually lowered efficiency. Zooming improved full accuracy in all nine H200 comparisons, while H-GATE fell by 1.23–5.52 points.</p>
       <p>Moderate visual-token reductions improved H-GATE in two of the four complete sweeps. In some settings, lower budgets increased latency, and aggressive reductions lowered accuracy sharply.</p>
-      <a class="text-link" href="../assets/time-to-ground.pdf#page=8">Paper §4.3</a>
+      <span class="paper-reference">Paper §4.3</span>
     </div>
     <div class="panel chart-panel"><h3>UI-Venus-1.5-8B on H200</h3><p>Default and zoom-in, Appendix F.2</p>
     ''' + bars([('Default · H-GATE', 38.06, 'green'), ('Zoom-in · H-GATE', 34.17, 'warm')], 100, '{:.2f}') + '''
@@ -230,7 +231,7 @@ def analysis():
       <h2>Similar means can hide different outcomes.</h2>
       <p>Holo2-4B-T and OpenCUA-72B both score near 18% accuracy and average roughly 3.2 seconds. They correctly complete 16.38% and 2.45% of tasks within expert time, respectively.</p>
       <p>Across 51 H200 configurations, replacing the per-task reference with its benchmark mean reverses 18 of 1,275 pairwise orderings. Omitting time spent on failures reverses 128.</p>
-      <a class="text-link" href="../assets/time-to-ground.pdf#page=8">Paper §4.4</a>
+      <span class="paper-reference">Paper §4.4</span>
     </div>
     <div class="panel chart-panel"><h3>Correct within expert time</h3><p>Percentage of all SS-E tasks on H200</p>
     ''' + bars([('Holo2-4B-T', 16.38, 'green'), ('OpenCUA-72B', 2.45, 'blue')], 20, '{:.2f}%') + '''
@@ -243,7 +244,7 @@ def analysis():
       <h2>The best configuration depends on the GPU.</h2>
       <p>UI-Venus-1.5-8B has nearly unchanged spatial accuracy across three RTX generations, while mean latency falls from 6.44 to 1.37 seconds and H-GATE rises from 21.2 to 36.0.</p>
       <p>On the tested H200 deployment, Qwen3.5-397B-A17B reaches greater efficiency than the dense 27B variant, with 43.0 vs. 35.1 H-GATE and 1.45 vs. 1.86 seconds mean latency.</p>
-      <a class="text-link" href="../assets/time-to-ground.pdf#page=9">Paper §4.5</a>
+      <span class="paper-reference">Paper §4.5</span>
     </div>
     <div class="panel chart-panel"><h3>The same model on three GPUs</h3><p>Mean latency in seconds for UI-Venus-1.5-8B</p>
     ''' + bars([('RTX 3090', 6.44, 'warm'), ('RTX 4090', 1.99, 'blue'), ('RTX 5090', 1.37, 'green')], 7, '{:.2f} s') + '''
@@ -251,9 +252,9 @@ def analysis():
   </section>
   <section class="panel further-analysis" aria-labelledby="further-title">
     <h2 id="further-title">Additional findings</h2>
-    <details><summary>Observation and waiting</summary><p>On 80 send-after-upload tasks, explicit waiting raises UI-Venus-2-9B accuracy from 0% to 48.8% and H-GATE from 30.2 to 46.3. On 390 tasks with valid windows of at most three seconds that begin at clip onset, enabling waiting changes accuracy by at most 0.7 points. <a href="../assets/time-to-ground.pdf#page=34">Appendix E</a></p></details>
-    <details><summary>Specialized post-training</summary><p>On H200, UI-Venus-2-9B improves ScreenSpot-Efficiency accuracy by 11.6 points and H-GATE by 5.1 points over its Qwen3.5-9B initialization. On some simpler benchmarks, higher accuracy coincides with lower H-GATE. <a href="../assets/time-to-ground.pdf#page=34">Appendix E</a></p></details>
-    <details><summary>Human preference and metric choice</summary><p>On 200 random comparisons, H-GATE agrees with the majority judgment in 84.0% of cases, compared with 77.0% for mean latency and 60.75% for accuracy. These figures apply to the sampled judgments and configurations. <a href="../assets/time-to-ground.pdf#page=8">Paper §4.4</a></p></details>
+    <details><summary>Observation and waiting</summary><p>On 80 send-after-upload tasks, explicit waiting raises UI-Venus-2-9B accuracy from 0% to 48.8% and H-GATE from 30.2 to 46.3. On 390 tasks with valid windows of at most three seconds that begin at clip onset, enabling waiting changes accuracy by at most 0.7 points. Appendix E</p></details>
+    <details><summary>Specialized post-training</summary><p>On H200, UI-Venus-2-9B improves ScreenSpot-Efficiency accuracy by 11.6 points and H-GATE by 5.1 points over its Qwen3.5-9B initialization. On some simpler benchmarks, higher accuracy coincides with lower H-GATE. Appendix E</p></details>
+    <details><summary>Human preference and metric choice</summary><p>On 200 random comparisons, H-GATE agrees with the majority judgment in 84.0% of cases, compared with 77.0% for mean latency and 60.75% for accuracy. These figures apply to the sampled judgments and configurations. Paper §4.4</p></details>
   </section>
 </div>'''
 
@@ -281,9 +282,10 @@ def page(route, title, description, content):
     script = {
         '': 'home.js', 'benchmark': 'benchmark.js', 'leaderboard': 'leaderboard.js', 'samples': 'samples.js',
     }.get(route)
-    asset_version = '?v=resources' if route == '' else ''
+    asset_version = '?v=paper'
     javascript = f'  <script type="module" src="{root}assets/{script}{asset_version}"></script>\n' if script else ''
     full_title = f'{title} · {NAME}' if route else f'Time to Ground · {NAME}'
+    footer_paper = f'<a href="{escape(PAPER_URL, quote=True)}">Paper</a>' if PAPER_URL else ''
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -308,7 +310,7 @@ def page(route, title, description, content):
 <footer class="site-footer">
   <div class="shell footer-inner">
     <div><a class="wordmark" href="{root}"><span class="brand-mark" aria-hidden="true"><i></i></span>{NAME}</a><p>A human-referenced GUI grounding benchmark</p></div>
-    <div class="footer-links"><a href="{root}assets/time-to-ground.pdf">Paper</a><a href="{REPO}">GitHub</a></div>
+    <div class="footer-links">{footer_paper}<a href="{REPO}">GitHub</a></div>
   </div>
 </footer>
 </body>

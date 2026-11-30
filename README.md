@@ -14,4 +14,4 @@ The Python scripts in tools regenerate the pages, extract benchmark data from th
 
 ## Project links
 
-Set the Code and Hugging Face URLs in PROJECT_RESOURCES in tools/build_pages.py, then run python3 tools/build_pages.py. The build turns each configured entry into a link. The Paper entry can also point to arXiv when the listing is available.
+Set PAPER_URL to the arXiv listing and set the Code and Hugging Face URLs in PROJECT_RESOURCES in tools/build_pages.py. Run python3 tools/build_pages.py to update the published pages.

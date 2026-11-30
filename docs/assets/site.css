@@ -72,7 +72,7 @@ p + p { margin-top: 1em; }
 .button.resource-button:disabled {
   opacity: 1; color: var(--muted); background: var(--paper); border: 1px dashed #cbd9df;
 }
-.text-link { font-weight: 650; font-size: .89rem; white-space: nowrap; }
+.paper-reference { color: var(--muted); font-size: .89rem; font-weight: 650; white-space: nowrap; }
 
 .hero { display: grid; grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr); gap: clamp(28px, 5vw, 80px); align-items: center; padding-block: 64px 42px; }
 .hero h1 { margin-block: 19px 15px; font: 400 clamp(4rem, 6.3vw, 5.75rem)/.95 var(--display); letter-spacing: -.067em; }
@@ -223,7 +223,7 @@ th[aria-sort="ascending"] .order-down, th[aria-sort="descending"] .order-up { op
 .finding { scroll-margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px 42px; padding-bottom: 30px; border-bottom: 1px solid var(--rule); align-items: start; }
 .finding-copy h2 { margin-block: 6px 13px; max-width: 23ch; }
 .finding-copy p:not(.eyebrow) { color: var(--muted); max-width: 61ch; }
-.finding-copy a { display: inline-block; margin-top: 11px; }
+.finding-copy .paper-reference { display: inline-block; margin-top: 11px; }
 .chart-panel { padding: 22px; }
 .chart-panel h3 { font-size: 1.15rem; }
 .chart-panel > p { font-size: .91rem; }
