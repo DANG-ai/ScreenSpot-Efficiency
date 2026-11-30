@@ -26,13 +26,13 @@ def home():
   <figure class="intro">
     <div class="intro-art">
       <picture id="intro-media">
-        <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-poster.webp">
-        <img id="intro-image" tabindex="-1" width="960" height="600" src="assets/media/intro.webp" fetchpriority="high"
-             alt="Selected benchmark interfaces widen from four examples to a mosaic. The final card credits OpenDataLab, Shanghai Jiao Tong University and Tsinghua University.">
+        <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-576-poster.webp">
+        <img id="intro-image" width="960" height="600" src="assets/media/intro-576.webp" fetchpriority="high"
+             alt="Four benchmark interfaces widen into a mosaic of 576 task recordings. The final card credits OpenDataLab, Shanghai Jiao Tong University and Tsinghua University.">
       </picture>
-      <button class="replay" id="replay" type="button" hidden><span aria-hidden="true">↻</span> Replay</button>
+      <button class="intro-toggle" id="intro-toggle" type="button" aria-controls="intro-media" aria-label="Pause animation" hidden>Pause</button>
     </div>
-    <figcaption><span>Representative SS-E recordings</span><span>64 sample frames</span></figcaption>
+    <figcaption><span>Representative SS-E recordings</span><span>576 sample frames</span></figcaption>
   </figure>
 </section>
 <section class="shell" aria-label="Benchmark headline statistics">

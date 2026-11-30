@@ -33,7 +33,7 @@
 | Analysis | Four groups cover human efficiency and temporal validity, inference strategy, H-GATE diagnostics, and hardware adaptation. Use comparable paired bars and paper figures with readable captions and source locations. |
 | Samples | Task instructions, platform, expert mean, geometry and valid time windows accompany real recordings. Use a two-column desktop gallery, 16:10 media frames and a single column on mobile. |
 
-The opening motion plays once as animated WebP with a separate static poster for reduced motion. It starts on a readable 2 × 2 group, eases out to an 8 × 8 mosaic, and fades into an end card displaying ScreenSpot-Efficiency with OpenDataLab, Shanghai Jiao Tong University and Tsinghua University. The mosaic draws from a representative subset of SSEB. The full dataset size is a separate fact. An accessible replay button sits outside the image.
+The opening motion loops automatically as animated WebP. It starts on a readable 2 × 2 group, passes through the original 8 × 8 group, and reaches a 24 × 24 mosaic of 576 distinct SSEB samples. The surrounding samples cover all six platforms. The motion holds on the end card with ScreenSpot-Efficiency, OpenDataLab, Shanghai Jiao Tong University and Tsinghua University, then fades back into the close-up. The full dataset size is displayed separately. Visitors can pause the animation, and reduced-motion mode displays the static end card by default.
 
 ## Evidence and scope
 

@@ -4,6 +4,7 @@ import argparse
 import concurrent.futures
 import json
 import math
+import random
 import re
 import subprocess
 from pathlib import Path
@@ -32,8 +33,8 @@ SHOWCASE = [
     (8207, 'F9', 'Find a seat before it is taken'),
     (4735, 'G1', 'Locate six moving targets'),
 ]
-# Show platform, application, language and task variety without repeating a screen family in adjacent tiles.
-MOSAIC_ROWS = [
+# The center of the montage preserves the hand-curated opening and its surrounding examples.
+MOSAIC_CENTER = [
     [8, 1977, 8052, 4713, 1319, 8207, 7292, 5250],
     [8193, 4889, 3402, 4628, 5982, 5141, 2810, 5365],
     [327, 6739, 7340, 5730, 8996, 7588, 1761, 8267],
@@ -47,6 +48,9 @@ PLATFORM = {'win': 'Windows', 'mac': 'macOS', 'ubuntu': 'Ubuntu',
             'ios': 'iOS', 'ipadOS': 'iPadOS', 'android': 'Android'}
 LANGUAGE = {'zh': 'Chinese', 'en': 'English', 'ja': 'Japanese',
             'de': 'German', 'fr': 'French'}
+MOSAIC_SIDE = 24
+OUTER_TILE_COUNTS = {'win': 316, 'mac': 92, 'ubuntu': 24,
+                     'ios': 22, 'ipadOS': 30, 'android': 28}
 
 
 def windows(record):
@@ -62,7 +66,7 @@ def read_record(dataset, sample):
 
 def frame(dataset, sample, second, output, width):
     subprocess.run([
-        'ffmpeg', '-y', '-v', 'error', '-ss', f'{second:.3f}', '-i',
+        'ffmpeg', '-y', '-v', 'error', '-threads', '2', '-ss', f'{second:.3f}', '-i',
         str(dataset / f'videos/{sample:04}.mp4'), '-frames:v', '1',
         '-vf', f'scale={width}:-2', '-c:v', 'mjpeg', '-q:v', '3', str(output),
     ], check=True)
@@ -93,30 +97,68 @@ def generate_demo(dataset, spec):
     }
 
 
+def mosaic_tiles(dataset):
+    center_ids = {sample for row in MOSAIC_CENTER for sample in row}
+    records = {platform: [] for platform in PLATFORM}
+    for path in sorted((dataset / 'annotations').glob('*.json')):
+        sample = int(path.stem)
+        if sample in center_ids or not (dataset / f'videos/{sample:04}.mp4').is_file():
+            continue
+        record = json.loads(path.read_text())
+        records[record['platform']].append((sample, record))
+
+    # SS-E IDs cluster by task source. Draw from evenly spaced intervals within each
+    # platform, and show the smaller platforms at a useful visual frequency.
+    rng = random.Random(9160)
+    surrounding = []
+    for platform, count in OUTER_TILE_COUNTS.items():
+        pool = records[platform]
+        assert len(pool) >= count
+        for index in range(count):
+            low = index * len(pool) // count
+            high = (index + 1) * len(pool) // count
+            surrounding.append(pool[rng.randrange(low, high)])
+    rng.shuffle(surrounding)
+    offset = (MOSAIC_SIDE - len(MOSAIC_CENTER)) // 2
+    outer = iter(surrounding)
+    for row in range(MOSAIC_SIDE):
+        for column in range(MOSAIC_SIDE):
+            in_center = offset <= row < MOSAIC_SIDE - offset and offset <= column < MOSAIC_SIDE - offset
+            if in_center:
+                sample = MOSAIC_CENTER[row - offset][column - offset]
+                record = read_record(dataset, sample)
+            else:
+                sample, record = next(outer)
+            yield row, column, sample, record, in_center
+
+
 def mosaic(dataset, staging):
     tile_size = 398, 248
     step_x, step_y = 400, 250
-    output = Image.new('RGB', (step_x * 8, step_y * 8), '#132a38')
+    output = Image.new('RGB', (step_x * MOSAIC_SIDE, step_y * MOSAIC_SIDE), '#132a38')
+
+    def collect(sample, record, in_center):
+        start, stop = windows(record)[0]
+        second = max(0, min(float(record['duration']) / 1000 - .15, (start + stop) / 2))
+        path = staging / f'{sample:04}.jpg'
+        if not path.is_file():
+            frame(dataset, sample, second, path, 760 if in_center else 420)
+        with Image.open(path) as screenshot:
+            tile = screenshot.convert('RGB')
+        if tile.width / tile.height < .9:
+            backdrop = ImageOps.fit(tile, tile_size).point(lambda value: int(value * .54))
+            tile.thumbnail(tile_size, Image.Resampling.LANCZOS)
+            backdrop.paste(tile, ((tile_size[0] - tile.width) // 2, 0))
+            return backdrop
+        return ImageOps.fit(tile, tile_size, centering=(.5, .46))
+
+    cells = list(mosaic_tiles(dataset))
+    assert len(cells) == len({sample for _, _, sample, _, _ in cells}) == MOSAIC_SIDE ** 2
     with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
-        work = []
-        for row, samples in enumerate(MOSAIC_ROWS):
-            for column, sample in enumerate(samples):
-                record = read_record(dataset, sample)
-                start, stop = windows(record)[0]
-                use_second = min(float(record['duration']) / 1000 - .12, (start + stop) / 2)
-                path = staging / f'{sample:04}.jpg'
-                work.append((row, column, path, pool.submit(frame, dataset, sample, use_second, path, 760)))
-        for row, column, path, job in work:
-            job.result()
-            tile = Image.open(path).convert('RGB')
-            if tile.width / tile.height < .9:
-                backdrop = ImageOps.fit(tile, tile_size).point(lambda value: int(value * .54))
-                tile.thumbnail(tile_size, Image.Resampling.LANCZOS)
-                backdrop.paste(tile, ((tile_size[0] - tile.width) // 2, 0))
-                tile = backdrop
-            else:
-                tile = ImageOps.fit(tile, tile_size, centering=(.5, .46))
-            output.paste(tile, (column * step_x + 1, row * step_y + 1))
+        jobs = [(row, column, pool.submit(collect, sample, record, central))
+                for row, column, sample, record, central in cells]
+        for row, column, job in jobs:
+            output.paste(job.result(), (column * step_x + 1, row * step_y + 1))
     return output
 
 
@@ -151,41 +193,51 @@ def end_card(mosaic_image, font_dir):
 
 
 def generate_animation(mosaic_image, font_dir):
-    width, height = 960, 600
-    final = end_card(mosaic_image, font_dir)
-    final.save(MEDIA / 'intro-poster.webp', 'WEBP', quality=88)
+    size = 960, 600
+    stem = f'intro-{MOSAIC_SIDE ** 2}'
+    overview = mosaic_image.resize(size, Image.Resampling.LANCZOS)
+    final = end_card(overview, font_dir)
+    final.save(MEDIA / f'{stem}-poster.webp', 'WEBP', quality=88)
+    source_width, source_height = mosaic_image.size
     sequence, durations = [], []
-    for index in range(57):
-        progress = index / 56
+    for index in range(73):
+        progress = index / 72
         eased = (1 - math.cos(math.pi * progress)) / 2
-        frame_width = 800 * 4 ** eased
-        frame_height = 500 * 4 ** eased
-        bounds = (1600 - frame_width / 2, 1000 - frame_height / 2,
-                  1600 + frame_width / 2, 1000 + frame_height / 2)
-        sequence.append(mosaic_image.resize((width, height), Image.Resampling.LANCZOS, box=bounds))
-        durations.append(850 if index == 0 else 1050 if index == 56 else 64)
-    last = sequence[-1]
+        zoom = (2 / MOSAIC_SIDE) ** (1 - eased)
+        bounds = (source_width * (1 - zoom) / 2, source_height * (1 - zoom) / 2,
+                  source_width * (1 + zoom) / 2, source_height * (1 + zoom) / 2)
+        sequence.append(mosaic_image.resize(size, Image.Resampling.LANCZOS, box=bounds))
+        holds = {0: 920, 38: 380, 72: 1150}
+        durations.append(holds.get(index, 65))
+
     for step in range(1, 11):
-        sequence.append(Image.blend(last, final, step / 10))
+        sequence.append(Image.blend(overview, final, step / 10))
         durations.append(70 if step < 10 else 2800)
-    sequence[0].save(MEDIA / 'intro.webp', 'WEBP', save_all=True, append_images=sequence[1:],
-                     duration=durations, loop=1, quality=72, method=5, allow_mixed=True)
+    for step in range(1, 9):
+        sequence.append(Image.blend(final, sequence[0], step / 9))
+        durations.append(70)
+    sequence[0].save(MEDIA / f'{stem}.webp', 'WEBP', save_all=True, append_images=sequence[1:],
+                     duration=durations, loop=0, quality=65, method=4, allow_mixed=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('dataset', type=Path)
     parser.add_argument('staging', type=Path)
+    parser.add_argument('--intro-only', action='store_true', help='Preserve the sample gallery')
     parser.add_argument('--font-dir', type=Path, default=Path('/System/Library/Fonts/Supplemental'))
     args = parser.parse_args()
     args.staging.mkdir(parents=True, exist_ok=True)
     MEDIA.mkdir(parents=True, exist_ok=True)
     source = mosaic(args.dataset, args.staging)
     generate_animation(source, args.font_dir)
+    print(f'Generated the opening animation with {MOSAIC_SIDE ** 2} unique samples.', flush=True)
+    if args.intro_only:
+        return
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         demos = list(pool.map(lambda spec: generate_demo(args.dataset, spec), SHOWCASE))
     (PROJECT / 'docs/data/samples.json').write_text(json.dumps(demos, ensure_ascii=False, indent=2) + '\n')
-    print(f'Generated {len(demos)} demos and {sum(map(len, MOSAIC_ROWS))} opening tiles.')
+    print(f'Generated {len(demos)} demos.')
 
 
 if __name__ == '__main__':

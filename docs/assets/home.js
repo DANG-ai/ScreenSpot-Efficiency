@@ -1,33 +1,23 @@
 import {byId} from './site.js';
 
-const replay = byId('replay');
-const image = byId('intro-image');
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const duration = 8200;
-let timeout;
+const button = byId('intro-toggle');
+const poster = byId('intro-media').querySelector('source');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let playing = !reducedMotion.matches;
 
-function finishAfterPlayback() {
-  clearTimeout(timeout);
-  if (motion.matches) {
-    replay.hidden = false;
-    return;
-  }
-  timeout = setTimeout(() => {
-    replay.hidden = false;
-  }, duration);
+function showMotion() {
+  poster.media = playing ? 'not all' : 'all';
+  button.textContent = playing ? 'Pause' : 'Play';
+  button.setAttribute('aria-label', button.textContent + ' animation');
 }
 
-image.addEventListener('load', finishAfterPlayback);
-if (image.complete) finishAfterPlayback();
-motion.addEventListener('change', finishAfterPlayback);
-
-replay.addEventListener('click', () => {
-  // Bypass the reduced-motion poster only when a visitor explicitly starts playback.
-  const source = byId('intro-media').querySelector('source');
-  source.media = 'not all';
-  if (document.activeElement === replay) image.focus({preventScroll: true});
-  replay.hidden = true;
-  clearTimeout(timeout);
-  image.src = 'assets/media/intro.webp?replay=' + Date.now();
-  timeout = setTimeout(() => { replay.hidden = false; }, duration);
+button.addEventListener('click', () => {
+  playing = !playing;
+  showMotion();
 });
+reducedMotion.addEventListener('change', (event) => {
+  playing = !event.matches;
+  showMotion();
+});
+showMotion();
+button.hidden = false;
