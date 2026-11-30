@@ -15,9 +15,10 @@ function setUpFilm() {
   }
 
   function play() {
-    const sources = video.querySelectorAll('source[data-src]:not([src])');
-    if (sources.length) {
-      for (const source of sources) source.src = source.dataset.src;
+    if (reducedMotion.matches && !video.currentSrc) {
+      const source = matchMedia('(max-width: 767px)').matches ? video.firstElementChild : video.lastElementChild;
+      video.src = source.src;
+    } else if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
       video.load();
     }
     video.play().catch(reflectPlayback);
@@ -186,7 +187,8 @@ async function setUpRuler() {
     const modelX = x(leader.hgate);
     const humanX = x(human.hgate);
     const labelGap = 8;
-    const twoRows = width < 2 * (modelHalf + humanHalf) + labelGap;
+    const twoRows = window.matchMedia('(max-width: 767px)').matches ||
+      width < 2 * (modelHalf + humanHalf) + labelGap;
     const baseline = twoRows ? 94 : 72;
     const split = Math.max(2 * modelHalf + labelGap / 2,
       Math.min(width - 2 * humanHalf - labelGap / 2, (modelX + humanX) / 2));

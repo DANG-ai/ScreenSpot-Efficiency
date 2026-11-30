@@ -8,8 +8,8 @@
   <title>Time to Ground · ScreenSpot-Efficiency</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=t01-live">
-  <script type="module" src="./assets/home.js?v=t01-live"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=t01-review1">
+  <script type="module" src="./assets/home.js?v=t01-review1"></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
@@ -38,9 +38,10 @@
 <section class="film-stage" aria-label="ScreenSpot-Efficiency recordings and results">
   <div class="shell">
     <figure class="film">
-      <video id="intro-media" width="1920" height="1200" autoplay muted loop playsinline preload="none" aria-hidden="true">
-        <source media="(max-width: 767px)" data-src="assets/media/intro-motion-2x-narrow.mp4?v=t01-live" type="video/mp4">
-        <source data-src="assets/media/intro-motion-2x.mp4?v=t01-live" type="video/mp4">
+      <video id="intro-media" width="1920" height="1200" autoplay muted loop playsinline preload="auto"
+             poster="assets/media/intro-motion-2x-cover.webp?v=t01-live" aria-hidden="true">
+        <source media="(max-width: 767px) and (prefers-reduced-motion: no-preference)" src="assets/media/intro-motion-2x-narrow.mp4?v=t01-live" type="video/mp4">
+        <source media="(prefers-reduced-motion: no-preference)" src="assets/media/intro-motion-2x.mp4?v=t01-live" type="video/mp4">
       </video>
       <picture id="intro-poster">
         <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-2x-title.webp?v=t01-live">
@@ -88,13 +89,16 @@
       </div>
       <figcaption>
         <p>Reset the Deinterlace filter settings.</p>
-        <svg class="home-timeline" height="38" role="img"
+        <svg class="home-timeline" height="60" role="img"
              aria-label="Valid action window: 0 to 5 seconds. Expert mean completion time: 1.45 seconds.">
           <rect class="timeline-track" y="29" width="100%" height="6"/>
           <rect class="valid-window" x="0.0000%" y="29" width="100.0000%" height="6"/>
           <line class="timeline-expert" x1="29.0186%" y1="23" x2="29.0186%" y2="37"/>
           <text x="29.0186%" y="16" text-anchor="middle">Expert 1.45 s</text>
           <line class="timeline-head" x1="0.5" y1="26" x2="0.5" y2="37"/>
+          <text class="timeline-label" x="0" y="54">0 s</text>
+          <text class="timeline-label timeline-window-label" x="50.0000%" y="54" text-anchor="middle">No time limit</text>
+          <text class="timeline-label" x="100%" y="54" text-anchor="end">5 s</text>
         </svg>
       </figcaption>
     </figure><figure class="home-sample">
@@ -105,13 +109,16 @@
       </div>
       <figcaption>
         <p>Click the large top banner for “505 Games 20 Years Sale”.</p>
-        <svg class="home-timeline" height="38" role="img"
+        <svg class="home-timeline" height="60" role="img"
              aria-label="Valid action window: 0.9 to 3.8 seconds. Expert mean completion time: 1.69 seconds.">
           <rect class="timeline-track" y="29" width="100%" height="6"/>
           <rect class="valid-window" x="6.8182%" y="29" width="21.9697%" height="6"/>
           <line class="timeline-expert" x1="12.7694%" y1="23" x2="12.7694%" y2="37"/>
           <text x="12.7694%" y="16" text-anchor="middle">Expert 1.69 s</text>
           <line class="timeline-head" x1="0.5" y1="26" x2="0.5" y2="37"/>
+          <text class="timeline-label" x="0" y="54">0 s</text>
+          <text class="timeline-label timeline-window-label" x="17.8030%" y="54" text-anchor="middle">Valid 0.9–3.8 s</text>
+          <text class="timeline-label" x="100%" y="54" text-anchor="end">13.2 s</text>
         </svg>
       </figcaption>
     </figure></div>
@@ -152,7 +159,7 @@
 </nav></main>
 <footer class="site-footer">
   <div class="shell footer-inner">
-    <div class="footer-institutions"><img src="./assets/logos/opendatalab.png" alt="OpenDataLab"><img src="./assets/logos/sjtu.png" alt="Shanghai Jiao Tong University"><img src="./assets/logos/tsinghua.png" alt="Tsinghua University"></div>
+    <div class="footer-institutions"><span class="footer-institution"><img src="./assets/logos/opendatalab.png" alt="OpenDataLab"></span><span class="footer-institution"><img src="./assets/logos/sjtu.png" alt="">Shanghai Jiao Tong University</span><span class="footer-institution"><img src="./assets/logos/tsinghua.png" alt="">Tsinghua University</span></div>
     <div class="footer-links"><a href="https://github.com/DANG-ai/ScreenSpot-Efficiency" aria-label="GitHub website repository">GitHub</a><a href="mailto:dangchenhao@pjlab.org.cn">dangchenhao@pjlab.org.cn</a><a href="mailto:liweijia@sz.tsinghua.edu.cn">liweijia@sz.tsinghua.edu.cn</a></div>
   </div>
 </footer>

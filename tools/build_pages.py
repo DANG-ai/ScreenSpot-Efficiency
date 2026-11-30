@@ -7,7 +7,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
-SITE_REVISION = '?v=t01-live'
+SITE_REVISION = '?v=t01-review1'
 FILM_REVISION = '?v=t01-live'
 PROJECT_RESOURCES = {
     'Paper': ('arxiv', None),
@@ -83,6 +83,9 @@ def sample_excerpt(sample, label):
         for start, end in sample['windows']
     )
     timing = ', '.join(f'{start:g} to {end:g}' for start, end in sample['windows'])
+    start, end = sample['windows'][0]
+    window_label = 'No time limit' if start == 0 and end == duration else f'Valid {start:g}–{end:g} s'
+    window_center = (start + end) / (2 * duration)
     return f'''<figure class="home-sample">
       <p class="sample-kind">{label}</p>
       <div class="sample-recording">
@@ -91,13 +94,16 @@ def sample_excerpt(sample, label):
       </div>
       <figcaption>
         <p>{instruction}</p>
-        <svg class="home-timeline" height="38" role="img"
+        <svg class="home-timeline" height="60" role="img"
              aria-label="Valid action window: {timing} seconds. Expert mean completion time: {expert:.2f} seconds.">
           <rect class="timeline-track" y="29" width="100%" height="6"/>
           {action_windows}
           <line class="timeline-expert" x1="{expert / duration:.4%}" y1="23" x2="{expert / duration:.4%}" y2="37"/>
           <text x="{expert / duration:.4%}" y="16" text-anchor="middle">Expert {expert:.2f} s</text>
           <line class="timeline-head" x1="0.5" y1="26" x2="0.5" y2="37"/>
+          <text class="timeline-label" x="0" y="54">0 s</text>
+          <text class="timeline-label timeline-window-label" x="{window_center:.4%}" y="54" text-anchor="middle">{window_label}</text>
+          <text class="timeline-label" x="100%" y="54" text-anchor="end">{duration:g} s</text>
         </svg>
       </figcaption>
     </figure>'''
@@ -133,9 +139,10 @@ def home():
 <section class="film-stage" aria-label="ScreenSpot-Efficiency recordings and results">
   <div class="shell">
     <figure class="film">
-      <video id="intro-media" width="1920" height="1200" autoplay muted loop playsinline preload="none" aria-hidden="true">
-        <source media="(max-width: 767px)" data-src="assets/media/intro-motion-2x-narrow.mp4{FILM_REVISION}" type="video/mp4">
-        <source data-src="assets/media/intro-motion-2x.mp4{FILM_REVISION}" type="video/mp4">
+      <video id="intro-media" width="1920" height="1200" autoplay muted loop playsinline preload="auto"
+             poster="assets/media/intro-motion-2x-cover.webp{FILM_REVISION}" aria-hidden="true">
+        <source media="(max-width: 767px) and (prefers-reduced-motion: no-preference)" src="assets/media/intro-motion-2x-narrow.mp4{FILM_REVISION}" type="video/mp4">
+        <source media="(prefers-reduced-motion: no-preference)" src="assets/media/intro-motion-2x.mp4{FILM_REVISION}" type="video/mp4">
       </video>
       <picture id="intro-poster">
         <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-2x-title.webp{FILM_REVISION}">
@@ -398,7 +405,11 @@ def page(route, title, description, content):
         f'  <link rel="preload" href="{root}assets/fonts/mona-sans.woff2" '
         'as="font" type="font/woff2" crossorigin>\n'
     ) if not route else ''
-    logos = ''.join(f'<img src="{root}assets/logos/{key}.png" alt="{name}">' for key, name in INSTITUTIONS)
+    logos = ''.join(
+        f'<span class="footer-institution"><img src="{root}assets/logos/{key}.png" alt="{name if key == "opendatalab" else ""}">'
+        f'{name if key != "opendatalab" else ""}</span>'
+        for key, name in INSTITUTIONS
+    )
     contacts = ''.join(f'<a href="mailto:{email}">{email}</a>' for email in CONTACTS)
     return f'''<!doctype html>
 <html lang="en">
