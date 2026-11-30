@@ -7,8 +7,8 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
-SITE_REVISION = '?v=t02-analysis'
-FILM_REVISION = '?v=t01-live'
+SITE_REVISION = '?v=t02-samples'
+FILM_REVISION = '?v=t02-endcard'
 PROJECT_RESOURCES = {
     'Paper': ('arxiv', None),
     'Code': ('github', None),
@@ -217,15 +217,6 @@ def home():
 </nav>'''
 
 
-def intro(section, title, description):
-    modifier = " leaderboard-heading" if section == "Leaderboard" else ""
-    return f'''<section class="page-heading shell{modifier}">
-  <p class="eyebrow"><a href="../">SS-E</a> <span aria-hidden="true">/</span> {section}</p>
-  <h1>{title}</h1>
-  <p class="page-subtitle">{description}</p>
-</section>'''
-
-
 def benchmark():
     return '''<section class="page-heading shell">
   <h1>Benchmark statistics</h1>
@@ -388,15 +379,31 @@ def analysis():
 
 
 def samples():
-    return intro('Samples', 'Explore real grounding tasks', 'Watch representative ScreenSpot-Efficiency recordings and inspect when each target is valid.') + '''
-<section class="shell sample-section" aria-label="Interactive sample gallery">
-  <div class="filterbar sample-controls">
-    <label>Search samples <input type="search" id="sample-search" placeholder="Search task or application"></label>
-    <label>Grounding mode <select id="sample-mode"><option value="">All modes</option><option value="routine">Routine</option><option value="timed">Time-sensitive</option></select></label>
-    <label>Platform <select id="sample-platform"><option value="">All platforms</option></select></label>
+    return '''<section class="page-heading shell">
+  <h1>Samples</h1>
+</section>
+<section class="shell samples-page" aria-label="ScreenSpot-Efficiency samples">
+  <div id="sample-feature" class="sample-feature grid" hidden>
+    <figure class="sample-feature-media">
+      <video id="sample-player" controls playsinline muted preload="metadata"></video>
+      <div id="sample-player-timeline" class="sample-explorer-timeline"></div>
+    </figure>
+    <div class="sample-feature-info">
+      <p class="sample-feature-instruction" id="sample-instruction" aria-live="polite"></p>
+      <dl class="sample-feature-metadata">
+        <div><dt>Scenario</dt><dd id="sample-scenario"></dd></div>
+        <div><dt>Platform</dt><dd id="sample-platform"></dd></div>
+        <div><dt>UI language</dt><dd id="sample-language"></dd></div>
+        <div><dt>Expert mean</dt><dd id="sample-expert"></dd></div>
+      </dl>
+    </div>
   </div>
-  <p class="result-count" id="sample-count" aria-live="polite"></p>
-  <div id="sample-gallery" class="gallery"></div>
+  <div class="sample-filter-switches">
+    <div id="sample-modes" class="text-switch" role="group" aria-label="Grounding mode"></div>
+    <div id="sample-platforms" class="text-switch" role="group" aria-label="Platform"></div>
+  </div>
+  <p id="sample-count" class="sr-only" aria-live="polite"></p>
+  <div id="sample-gallery" class="sample-gallery"></div>
 </section>'''
 
 

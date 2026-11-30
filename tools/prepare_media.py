@@ -256,18 +256,19 @@ def end_card(mosaic_image):
         return font
 
     left = round(width * .08)
+    scale = 1.25
     title = 'ScreenSpot-Efficiency'
     subtitle = 'Time to Ground: Can GUI Grounding Match Human Efficiency?'
-    title_font = sized_font(title, .09, 640, 88)
-    subtitle_font = sized_font(subtitle, .03, 400, 100)
+    title_font = sized_font(title, .09 * scale, 640, 88)
+    subtitle_font = sized_font(subtitle, .03 * scale, 400, 100)
     schools = ('Shanghai Jiao Tong University', 'Tsinghua University')
-    school_font = sized_font(schools[0], .024, 520, 100)
+    school_font = sized_font(schools[0], .024 * scale, 520, 100)
     title_height = title_font.getbbox(title, anchor='lt')[3]
     subtitle_height = subtitle_font.getbbox(subtitle, anchor='lt')[3]
-    logo_height = round(height * .065)
-    title_gap = round(height * .026)
-    divider_gap = round(height * .045)
-    logo_gap = round(height * .036)
+    logo_height = round(height * .065 * scale)
+    title_gap = round(height * .026 * scale)
+    divider_gap = round(height * .045 * scale)
+    logo_gap = round(height * .036 * scale)
     group_height = title_height + title_gap + subtitle_height + divider_gap + 1 + logo_gap + logo_height
     y = (height - group_height) // 2
     draw.text((left, y), title, font=title_font, fill='#111111', anchor='lt')
@@ -275,21 +276,31 @@ def end_card(mosaic_image):
     draw.text((left, y), subtitle, font=subtitle_font, fill='#5C5C5C', anchor='lt')
     y += subtitle_height + divider_gap
     draw.line((left, y, width - left, y), fill='#111111', width=1)
-    x, y = left, y + 1 + logo_gap
+    logos = []
     for name, caption in zip(('opendatalab', 'sjtu', 'tsinghua'), ('', *schools), strict=True):
         with Image.open(ASSETS / f'logos/{name}.png') as original:
             logo = original.convert('RGBA')
         logo = logo.crop(logo.getchannel('A').getbbox())
         logo = logo.resize((round(logo.width * logo_height / logo.height), logo_height), Image.Resampling.LANCZOS)
+        logos.append((logo, caption))
+    widths = sum(logo.width + round(school_font.getlength(caption)) for logo, caption in logos)
+    # Give the enlarged credits the remaining space at the right of the card.
+    # Keep the inter-group gap even and preserve each original logo’s aspect ratio.
+    room = round(width * .97) - left - widths
+    label_gap = min(round(width * .013 * scale), room // 5)
+    group_gap = min(round(width * .028 * scale), (room - 2 * label_gap) // 2)
+    assert label_gap > 0 and group_gap > 0, 'The institution groups do not fit on one line.'
+    x, y = left, y + 1 + logo_gap
+    for logo, caption in logos:
         field.paste(logo, (x, y), logo)
         x += logo.width
         if caption:
-            x += round(width * .013)
+            x += label_gap
             text_height = school_font.getbbox(caption, anchor='lt')[3]
             draw.text((x, y + (logo_height - text_height) // 2), caption,
                       font=school_font, fill='#111111', anchor='lt')
             x += round(school_font.getlength(caption))
-        x += round(width * .028)
+        x += group_gap
     return field
 
 

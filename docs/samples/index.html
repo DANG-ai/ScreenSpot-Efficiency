@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#ffffff">
   <title>Samples · ScreenSpot-Efficiency</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../assets/site.css?v=t02-analysis">
-  <script type="module" src="../assets/samples.js?v=t02-analysis"></script>
+  <link rel="stylesheet" href="../assets/site.css?v=t02-samples">
+  <script type="module" src="../assets/samples.js?v=t02-samples"></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
@@ -19,18 +19,30 @@
   </div>
 </header>
 <main id="main" tabindex="-1"><section class="page-heading shell">
-  <p class="eyebrow"><a href="../">SS-E</a> <span aria-hidden="true">/</span> Samples</p>
-  <h1>Explore real grounding tasks</h1>
-  <p class="page-subtitle">Watch representative ScreenSpot-Efficiency recordings and inspect when each target is valid.</p>
+  <h1>Samples</h1>
 </section>
-<section class="shell sample-section" aria-label="Interactive sample gallery">
-  <div class="filterbar sample-controls">
-    <label>Search samples <input type="search" id="sample-search" placeholder="Search task or application"></label>
-    <label>Grounding mode <select id="sample-mode"><option value="">All modes</option><option value="routine">Routine</option><option value="timed">Time-sensitive</option></select></label>
-    <label>Platform <select id="sample-platform"><option value="">All platforms</option></select></label>
+<section class="shell samples-page" aria-label="ScreenSpot-Efficiency samples">
+  <div id="sample-feature" class="sample-feature grid" hidden>
+    <figure class="sample-feature-media">
+      <video id="sample-player" controls playsinline muted preload="metadata"></video>
+      <div id="sample-player-timeline" class="sample-explorer-timeline"></div>
+    </figure>
+    <div class="sample-feature-info">
+      <p class="sample-feature-instruction" id="sample-instruction" aria-live="polite"></p>
+      <dl class="sample-feature-metadata">
+        <div><dt>Scenario</dt><dd id="sample-scenario"></dd></div>
+        <div><dt>Platform</dt><dd id="sample-platform"></dd></div>
+        <div><dt>UI language</dt><dd id="sample-language"></dd></div>
+        <div><dt>Expert mean</dt><dd id="sample-expert"></dd></div>
+      </dl>
+    </div>
   </div>
-  <p class="result-count" id="sample-count" aria-live="polite"></p>
-  <div id="sample-gallery" class="gallery"></div>
+  <div class="sample-filter-switches">
+    <div id="sample-modes" class="text-switch" role="group" aria-label="Grounding mode"></div>
+    <div id="sample-platforms" class="text-switch" role="group" aria-label="Platform"></div>
+  </div>
+  <p id="sample-count" class="sr-only" aria-live="polite"></p>
+  <div id="sample-gallery" class="sample-gallery"></div>
 </section></main>
 <footer class="site-footer">
   <div class="shell footer-inner">

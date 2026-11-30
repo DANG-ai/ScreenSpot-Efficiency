@@ -297,7 +297,7 @@ button:disabled { cursor: default; }
   .film-toggle, .index-row, .index-row::before, .index-arrow { transition: none; }
 }
 
-/* Existing inner-page layouts use the shared palette until their stage-two redesign. */
+/* Shared inner-page headings and table controls. */
 .page-heading { padding-block: 56px 40px; }
 .page-heading h1 {
   font-size: clamp(44px, 5vw, 72px);
@@ -308,24 +308,6 @@ button:disabled { cursor: default; }
   overflow-wrap: anywhere;
 }
 .page-subtitle { margin-top: 16px; color: var(--ink-2); }
-.page-heading .eyebrow, .finding-copy .eyebrow, .paper-reference, .status-dot { display: none; }
-.section-stack { display: grid; gap: 40px; }
-.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; }
-.section-head p, .panel > p, .panel .section-head p { margin-top: 8px; color: var(--ink-2); }
-.panel-grid, .mode-columns, .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.panel { min-width: 0; padding-block: 16px; border-top: 1px solid var(--rule); }
-.filterbar { display: grid; align-items: end; gap: 16px; }
-.filterbar label, .paging label { display: grid; gap: 4px; font-size: 13.5px; font-weight: 520; min-width: 0; }
-.filterbar input, .filterbar select, .paging select {
-  width: 100%;
-  min-height: 40px;
-  padding: 4px 8px;
-  border: 0;
-  border-bottom: 1px solid var(--ink-3);
-  border-radius: 0;
-  background: var(--paper);
-}
-.filterbar input::placeholder { color: var(--ink-3); }
 .empty, .error { color: var(--ink-2); }
 
 .order-arrows { display: inline-grid; gap: 2px; }
@@ -334,28 +316,8 @@ button:disabled { cursor: default; }
 .order-down { border-top: 4px solid var(--tick); }
 th[aria-sort="ascending"] .order-up { border-bottom-color: var(--ink); }
 th[aria-sort="descending"] .order-down { border-top-color: var(--ink); }
-.sample-controls { grid-template-columns: 1.3fr repeat(2, minmax(0, 1fr)); }
-.result-count { margin-block: 16px; color: var(--ink-2); font-size: 14.5px; }
-.sample { min-width: 0; border-top: 1px solid var(--rule); padding-block: 16px; }
-.sample h2 { font-size: 26px; }
-.sample-screen { display: grid; aspect-ratio: 16 / 10; position: relative; background: var(--stage); border-radius: 4px; overflow: hidden; margin-block: 8px; }
-.sample-screen > * { grid-area: 1 / 1; }
-.sample-screen > video, .sample-screen > img { width: 100%; height: 100%; object-fit: contain; }
-.sample-screen button { align-self: center; justify-self: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--paper); border-radius: 50%; background: var(--stage); color: var(--paper); }
-.sample-tags, .sample-metrics, .sample-window-buttons { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-.sample-tags, .sample-metrics dt, .sample-timing > p { color: var(--ink-2); font-size: 13.5px; }
-.sample-instruction { margin-bottom: 8px; overflow-wrap: anywhere; }
-.sample-timing { margin-top: 8px; }
-.sample-timeline { position: relative; overflow: hidden; margin-block: 4px; }
-.sample-timeline span { position: absolute; top: 0; bottom: 0; background: var(--ink); }
-.sample-timeline .playhead { width: 1px; z-index: 1; background: var(--ink-3); }
-.sample-window-buttons button { font-size: 13.5px; }
-
 @media (max-width: 767px) {
   .page-heading { padding-block: 40px 24px; }
-  .gallery { grid-template-columns: 1fr; }
-  .sample-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sample-controls label:first-child { grid-column: 1 / -1; }
 }
 
 /* Leaderboard */
@@ -542,4 +504,52 @@ th[aria-sort="descending"] .order-down { border-top-color: var(--ink); }
   .research-table { font-size: 12.5px; }
   .research-table th, .research-table td { padding-inline: 4px; }
   .research-table thead th { font-size: 12px; }
+}
+
+/* Samples */
+.sample-feature { align-items: start; scroll-margin-top: 24px; }
+.sample-feature-media { grid-column: 1 / 9; min-width: 0; }
+.sample-feature-media video { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: var(--stage); border-radius: 4px; }
+.sample-feature-info { grid-column: 9 / 13; min-width: 0; }
+.sample-feature-instruction { font-size: 26px; line-height: 1.35; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.sample-feature-metadata { margin-top: 24px; font-size: 14.5px; line-height: 1.45; }
+.sample-feature-metadata div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--rule); padding-block: 10px; }
+.sample-feature-metadata dt { color: var(--ink-2); flex: 0 0 auto; }
+.sample-feature-metadata dd { text-align: right; }
+.sample-feature-metadata #sample-expert { color: var(--human); }
+
+.sample-explorer-timeline { position: relative; margin-top: 8px; }
+.sample-explorer-timeline svg { margin-top: 0; }
+.sample-seek {
+  appearance: none; position: absolute; inset: 23px 0 auto; width: 100%; height: 18px;
+  padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;
+}
+.sample-seek::-webkit-slider-thumb { appearance: none; width: 1px; height: 18px; background: transparent; }
+.sample-seek::-moz-range-thumb { width: 1px; height: 18px; border: 0; background: transparent; }
+
+.sample-filter-switches { margin-top: 64px; padding-block: 12px; border-top: 1px solid var(--ink); }
+.sample-gallery { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 32px 24px; }
+.sample-gallery .empty { grid-column: 1 / -1; }
+.sample-tile { display: grid; align-content: start; text-align: left; border: 0; background: transparent; padding: 0; min-width: 0; }
+.sample-tile img { width: 100%; aspect-ratio: 16 / 10; background: var(--stage); object-fit: contain; border-radius: 4px; }
+.sample-tile-instruction {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  margin-top: 8px; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere;
+}
+.sample-tile-meta {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  margin-top: 4px; color: var(--ink-2); font-size: 13.5px; line-height: 1.45;
+}
+.sample-tile:hover .sample-tile-instruction, .sample-tile[aria-pressed="true"] .sample-tile-instruction {
+  text-decoration: underline; text-underline-offset: 3px;
+}
+
+@media (max-width: 1099px) {
+  .sample-gallery { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 767px) {
+  .sample-feature { row-gap: 24px; }
+  .sample-feature-instruction { font-size: 21px; }
+  .sample-filter-switches { margin-top: 40px; }
+  .sample-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px; }
 }
