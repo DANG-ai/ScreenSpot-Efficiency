@@ -4,12 +4,18 @@ import {line, svg} from './svg.js?v=2';
 const feature = byId('sample-feature');
 const player = byId('sample-player');
 const gallery = byId('sample-gallery');
+const playToggle = byId('sample-play-toggle');
+const previousLink = byId('sample-previous');
+const nextLink = byId('sample-next');
 const timeline = byId('sample-player-timeline');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const modeOf = (sample) => sample.scenario[0] >= 'E' ? 'timed' : 'routine';
 const asset = (id,ext) => new URL('media/'+id+'.'+ext, import.meta.url).href;
 const formatTime = new Intl.NumberFormat('en-US',{maximumFractionDigits:3});
 const shortTime = (value) => formatTime.format(value);
+const clockFormat = new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
+const validWindow = sample => modeOf(sample)==='routine' ? 'No time limit'
+  : sample.windows.map(([start,end])=>shortTime(start)+'–'+shortTime(end)).join(', ')+' s';
 const speed = 2;
 const filters = {mode:'',platform:''};
 let samples, scenarios;
@@ -18,6 +24,31 @@ let available = [];
 let seek;
 let head;
 let pendingFrame;
+let clock;
+let scrub;
+
+function seekTo(time) {
+  if (!selected) return;
+  const duration=Number.isFinite(player.duration)?Math.min(player.duration,selected.duration):selected.duration;
+  player.currentTime=Math.max(0,Math.min(time,duration));
+  updatePlayhead();
+}
+
+function syncPlayback() {
+  const playing=!player.paused&&!player.ended;
+  playToggle.dataset.playing=String(playing);
+  playToggle.setAttribute('aria-label',playing?'Pause sample recording':'Play sample recording');
+}
+
+function updateNeighbors() {
+  const index=available.indexOf(selected);
+  for (const [link,direction] of [[previousLink,-1],[nextLink,1]]) {
+    const neighbor=index<0?undefined:available[index+direction];
+    if (neighbor) link.setAttribute('href','#sample-'+neighbor.id);
+    else link.removeAttribute('href');
+    link.setAttribute('aria-disabled',String(!neighbor));
+  }
+}
 
 function updatePlayhead() {
   if (!selected || !seek) return;
@@ -26,13 +57,13 @@ function updatePlayhead() {
   head.setAttribute('x1',percent);
   head.setAttribute('x2',percent);
   seek.value=time;
+  clock.textContent=clockFormat.format(time)+' / '+shortTime(selected.duration)+' s';
   seek.setAttribute('aria-valuetext',second(time)+' of '+shortTime(selected.duration)+' s');
 }
 
 function renderTimeline(sample) {
   const {windows,duration,expert} = sample;
-  const timing=windows.map(([start,end])=>shortTime(start)+'–'+shortTime(end)).join(', ');
-  const windowLabel = modeOf(sample)==='routine'?'No time limit':'Valid '+timing+' s';
+  const windowLabel = modeOf(sample)==='routine'?validWindow(sample):'Valid '+validWindow(sample);
   const plot=svg('svg',{class:'home-timeline',width:'100%',height:60,role:'img',
     'aria-label':windowLabel+'. Expert mean completion time '+second(expert)+'. Total duration '+shortTime(duration)+' seconds.'});
   const pct = (value)=>value/duration*100+'%';
@@ -54,12 +85,14 @@ function renderTimeline(sample) {
   seek.step='any';
   seek.value=0;
   seek.setAttribute('aria-label','Seek sample recording');
-  seek.addEventListener('input', () => {
-    const position=Number(seek.value);
-    player.currentTime=Number.isFinite(player.duration)?Math.min(position,player.duration):position;
-    updatePlayhead();
+  seek.addEventListener('input',()=>seekTo(Number(seek.value)));
+  seek.addEventListener('pointerdown',event=>{
+    scrub={pointer:event.pointerId,sample,resume:!player.paused};
+    if (scrub.resume) player.pause();
   });
-  timeline.replaceChildren(plot,seek);
+  clock=node('span','sample-clock');
+  timeline.replaceChildren(plot,seek,clock);
+  updatePlayhead();
   placeTimelineLabels(plot,sample);
   document.fonts.ready.then(()=>{if (selected===sample) placeTimelineLabels(plot,sample);});
 }
@@ -77,16 +110,20 @@ function placeTimelineLabels(plot,sample) {
   windowLabel.setAttribute('x',hasRoom?Math.max(leftEdge,Math.min(rightEdge,desired)):width/2);
   windowLabel.setAttribute('y',hasRoom?54:74);
   plot.setAttribute('height',hasRoom?'60':'80');
-  expertLabel.setAttribute('x',Math.max(expertHalf,Math.min(width-expertHalf,sample.expert/duration*width)));
+  const clockRoom=Math.max(90,clock.getBoundingClientRect().width+8);
+  expertLabel.setAttribute('x',Math.max(expertHalf,Math.min(width-clockRoom-expertHalf,sample.expert/duration*width)));
 }
 
 function setSelection(sample,play=false) {
   if (selected===sample) {
-    if (play && !reducedMotion.matches) player.play().catch(()=>{});
+    updateNeighbors();
+    if (sample && play && !reducedMotion.matches) player.play().catch(()=>{});
     return;
   }
   player.pause();
+  scrub=undefined;
   selected=sample;
+  updateNeighbors();
   feature.hidden=!sample;
   if (!sample) {
     player.removeAttribute('src');
@@ -98,11 +135,14 @@ function setSelection(sample,play=false) {
   byId('sample-platform').textContent=sample.platform;
   byId('sample-language').textContent=sample.language;
   byId('sample-expert').textContent=second(sample.expert);
-  player.setAttribute('aria-label',sample.instruction);
+  byId('sample-grounding').textContent=modeOf(sample)==='routine'?'Routine':'Time-sensitive';
+  byId('sample-valid').textContent=validWindow(sample);
+  byId('sample-length').textContent=shortTime(sample.duration)+' s';
   player.poster=asset(sample.id,'jpg');
   player.src=asset(sample.id,'mp4');
   player.playbackRate=speed;
   renderTimeline(sample);
+  syncPlayback();
   for (const tile of gallery.querySelectorAll('.sample-tile')) {
     tile.setAttribute('aria-pressed',String(tile.dataset.sample===sample.id));
   }
@@ -113,10 +153,12 @@ function tile(sample) {
   const button=node('button','sample-tile');
   button.type='button';
   button.dataset.sample=sample.id;
+  button.id='sample-'+sample.id;
   button.setAttribute('aria-label',sample.instruction);
   button.setAttribute('aria-pressed',String(selected===sample));
   const image=node('img');
-  image.loading='lazy';
+  image.loading='eager';
+  image.decoding='async';
   image.src=asset(sample.id,'jpg');
   image.alt='';
   const instruction=node('span','sample-tile-instruction',sample.instruction);
@@ -125,7 +167,7 @@ function tile(sample) {
   button.addEventListener('click',()=>{
     setSelection(sample,true);
     feature.scrollIntoView({block:'start'});
-    player.focus({preventScroll:true});
+    playToggle.focus({preventScroll:true});
   });
   return button;
 }
@@ -154,6 +196,34 @@ function setUpFilter(group,key,options) {
   }
 }
 
+playToggle.addEventListener('click',()=>{
+  if (player.paused||player.ended) player.play().catch(()=>{});
+  else player.pause();
+});
+playToggle.addEventListener('keydown',event=>{
+  if (event.key!=='ArrowLeft'&&event.key!=='ArrowRight') return;
+  event.preventDefault();
+  seekTo(player.currentTime+(event.key==='ArrowLeft'?-.5:.5));
+});
+for (const [link,direction] of [[previousLink,-1],[nextLink,1]]) {
+  link.addEventListener('click',event=>{
+    if (event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
+    event.preventDefault();
+    const neighbor=available[available.indexOf(selected)+direction];
+    if (!neighbor || !selected) return;
+    setSelection(neighbor,true);
+    feature.scrollIntoView({block:'start'});
+    if (!link.hasAttribute('href')) playToggle.focus({preventScroll:true});
+  });
+}
+function finishScrub(event) {
+  if (scrub?.pointer!==event.pointerId) return;
+  if (scrub.resume&&scrub.sample===selected) player.play().catch(()=>{});
+  scrub=undefined;
+}
+addEventListener('pointerup',finishScrub);
+addEventListener('pointercancel',finishScrub);
+for (const event of ['play','pause','ended','emptied']) player.addEventListener(event,syncPlayback);
 player.addEventListener('loadedmetadata',()=>{player.playbackRate=speed;updatePlayhead();});
 player.addEventListener('seeking',updatePlayhead);
 player.addEventListener('timeupdate',updatePlayhead);

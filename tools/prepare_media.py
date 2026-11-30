@@ -261,11 +261,35 @@ def end_card(mosaic_image):
     subtitle = 'Time to Ground: Can GUI Grounding Match Human Efficiency?'
     title_font = sized_font(title, .09 * scale, 640, 88)
     subtitle_font = sized_font(subtitle, .03 * scale, 400, 100)
-    schools = ('Shanghai Jiao Tong University', 'Tsinghua University')
-    school_font = sized_font(schools[0], .024 * scale, 520, 100)
+    institutions = (
+        ('opendatalab', ''),
+        ('sjtu', 'Shanghai Jiao Tong University'),
+        ('tsinghua', 'Tsinghua University'),
+    )
+    logos = []
+    for name, caption in institutions:
+        with Image.open(ASSETS / f'logos/{name}.png') as original:
+            logo = original.convert('RGBA')
+        logos.append((logo.crop(logo.getchannel('A').getbbox()), caption))
+
+    right = width - left
+    minimum_gap = math.ceil(width * .03)
+    maximum_height = round(height * .065 * scale)
+    for logo_height in range(maximum_height, 0, -1):
+        ratio = logo_height / maximum_height
+        school_font = sized_font(institutions[1][1], .024 * scale * ratio, 520, 100)
+        label_gap = round(width * .013 * scale * ratio)
+        widths = [round(logo.width * logo_height / logo.height) for logo, _ in logos]
+        captions = [math.ceil(max(school_font.getlength(caption), school_font.getbbox(caption)[2]))
+                    if caption else 0 for _, caption in logos]
+        group_gap = (right - left - sum(widths) - sum(captions) - 2 * label_gap) // 2
+        if group_gap >= minimum_gap:
+            break
+    else:
+        raise ValueError('The three institution groups do not fit inside the end card.')
+
     title_height = title_font.getbbox(title, anchor='lt')[3]
     subtitle_height = subtitle_font.getbbox(subtitle, anchor='lt')[3]
-    logo_height = round(height * .065 * scale)
     title_gap = round(height * .026 * scale)
     divider_gap = round(height * .045 * scale)
     logo_gap = round(height * .036 * scale)
@@ -275,23 +299,10 @@ def end_card(mosaic_image):
     y += title_height + title_gap
     draw.text((left, y), subtitle, font=subtitle_font, fill='#5C5C5C', anchor='lt')
     y += subtitle_height + divider_gap
-    draw.line((left, y, width - left, y), fill='#111111', width=1)
-    logos = []
-    for name, caption in zip(('opendatalab', 'sjtu', 'tsinghua'), ('', *schools), strict=True):
-        with Image.open(ASSETS / f'logos/{name}.png') as original:
-            logo = original.convert('RGBA')
-        logo = logo.crop(logo.getchannel('A').getbbox())
-        logo = logo.resize((round(logo.width * logo_height / logo.height), logo_height), Image.Resampling.LANCZOS)
-        logos.append((logo, caption))
-    widths = sum(logo.width + round(school_font.getlength(caption)) for logo, caption in logos)
-    # Give the enlarged credits the remaining space at the right of the card.
-    # Keep the inter-group gap even and preserve each original logo’s aspect ratio.
-    room = round(width * .97) - left - widths
-    label_gap = min(round(width * .013 * scale), room // 5)
-    group_gap = min(round(width * .028 * scale), (room - 2 * label_gap) // 2)
-    assert label_gap > 0 and group_gap > 0, 'The institution groups do not fit on one line.'
+    draw.line((left, y, right, y), fill='#111111', width=1)
     x, y = left, y + 1 + logo_gap
-    for logo, caption in logos:
+    for index, (logo, caption) in enumerate(logos):
+        logo = logo.resize((widths[index], logo_height), Image.Resampling.LANCZOS)
         field.paste(logo, (x, y), logo)
         x += logo.width
         if caption:
@@ -299,8 +310,11 @@ def end_card(mosaic_image):
             text_height = school_font.getbbox(caption, anchor='lt')[3]
             draw.text((x, y + (logo_height - text_height) // 2), caption,
                       font=school_font, fill='#111111', anchor='lt')
-            x += round(school_font.getlength(caption))
-        x += group_gap
+            x += captions[index]
+        if index < len(logos) - 1:
+            x += group_gap
+    assert x <= right
+    print(f'End-card credits: x={left}–{x}, height={logo_height}, group gap={group_gap} px.', flush=True)
     return field
 
 

@@ -7,8 +7,8 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
-SITE_REVISION = '?v=t03-analysis'
-FILM_REVISION = '?v=t02-endcard'
+SITE_REVISION = '?v=t03-samples'
+FILM_REVISION = '?v=t03-endcard'
 PROJECT_RESOURCES = {
     'Paper': ('arxiv', None),
     'Code': ('github', None),
@@ -382,21 +382,33 @@ def analysis():
 def samples():
     return '''<section class="page-heading shell">
   <h1>Samples</h1>
+  <p class="page-subtitle">Watch representative ScreenSpot-Efficiency recordings and inspect when each target is valid.</p>
 </section>
 <section class="shell samples-page" aria-label="ScreenSpot-Efficiency samples">
   <div id="sample-feature" class="sample-feature grid" hidden>
-    <figure class="sample-feature-media">
-      <video id="sample-player" controls playsinline muted preload="metadata"></video>
-      <div id="sample-player-timeline" class="sample-explorer-timeline"></div>
-    </figure>
+    <div class="sample-feature-media">
+      <video id="sample-player" playsinline muted preload="metadata" aria-hidden="true"></video>
+      <button class="sample-play-surface" id="sample-play-toggle" type="button" aria-controls="sample-player" aria-label="Play sample recording">
+        <span class="sample-play-icon" aria-hidden="true"><svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="27.25" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M24 21l11 7-11 7z" fill="currentColor"/></svg></span>
+      </button>
+    </div>
+    <div id="sample-player-timeline" class="sample-explorer-timeline"></div>
     <div class="sample-feature-info">
-      <p class="sample-feature-instruction" id="sample-instruction" aria-live="polite"></p>
-      <dl class="sample-feature-metadata">
-        <div><dt>Scenario</dt><dd id="sample-scenario"></dd></div>
-        <div><dt>Platform</dt><dd id="sample-platform"></dd></div>
-        <div><dt>UI language</dt><dd id="sample-language"></dd></div>
-        <div><dt>Expert mean</dt><dd id="sample-expert"></dd></div>
-      </dl>
+      <div class="sample-feature-details">
+        <p class="sample-feature-instruction" id="sample-instruction" aria-live="polite"></p>
+        <dl class="sample-feature-metadata">
+          <div><dt>Scenario</dt><dd id="sample-scenario"></dd></div>
+          <div><dt>Platform</dt><dd id="sample-platform"></dd></div>
+          <div><dt>UI language</dt><dd id="sample-language"></dd></div>
+          <div><dt>Expert mean</dt><dd id="sample-expert"></dd></div>
+          <div><dt>Grounding mode</dt><dd id="sample-grounding"></dd></div>
+          <div><dt>Valid window</dt><dd id="sample-valid"></dd></div>
+          <div><dt>Clip length</dt><dd id="sample-length"></dd></div>
+        </dl>
+      </div>
+      <nav class="sample-neighbors" aria-label="Adjacent samples">
+        <a id="sample-previous">← Previous</a><a id="sample-next">Next →</a>
+      </nav>
     </div>
   </div>
   <div class="sample-filter-switches">

@@ -529,10 +529,14 @@ th[aria-sort="descending"] .order-down { border-top-color: var(--ink); }
 }
 
 /* Samples */
-.sample-feature { align-items: start; scroll-margin-top: 24px; }
-.sample-feature-media { grid-column: 1 / 9; min-width: 0; }
+.sample-feature { align-items: stretch; row-gap: 8px; scroll-margin-top: 24px; }
+.sample-feature-media { position: relative; align-self: start; grid-column: 1 / 9; grid-row: 1; min-width: 0; }
 .sample-feature-media video { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: var(--stage); border-radius: 4px; }
-.sample-feature-info { grid-column: 9 / 13; min-width: 0; }
+.sample-play-surface { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; border: 0; background: transparent; }
+.sample-play-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: rgba(0,0,0,.35); color: var(--paper); }
+.sample-play-surface[data-playing="true"] .sample-play-icon { display: none; }
+.sample-feature-info { grid-column: 9 / 13; grid-row: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; contain: size; }
+.sample-feature-details { overflow-y: auto; min-height: 0; }
 .sample-feature-instruction { font-size: 26px; line-height: 1.35; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .sample-feature-metadata { margin-top: 24px; font-size: 14.5px; line-height: 1.45; }
 .sample-feature-metadata div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--rule); padding-block: 10px; }
@@ -540,7 +544,15 @@ th[aria-sort="descending"] .order-down { border-top-color: var(--ink); }
 .sample-feature-metadata dd { text-align: right; }
 .sample-feature-metadata #sample-expert { color: var(--human); }
 
-.sample-explorer-timeline { position: relative; margin-top: 8px; }
+.sample-neighbors { display: flex; flex: none; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 16px; font-size: 14.5px; }
+.sample-neighbors a[aria-disabled="true"] { color: var(--ink-3); text-decoration: none; }
+.sample-explorer-timeline { grid-column: 1 / 9; grid-row: 2; position: relative; min-width: 0; }
+.sample-clock { position: absolute; top: 0; right: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.45; white-space: nowrap; }
+.sample-explorer-timeline:has(.sample-seek:focus-visible)::after {
+  position: absolute; top: 29px; right: 0; left: 0; height: 6px; content: '';
+  outline: 2px solid var(--ink); outline-offset: 4px; pointer-events: none;
+}
+.sample-explorer-timeline .sample-seek:focus-visible { outline: none; }
 .sample-explorer-timeline svg { margin-top: 0; }
 .sample-seek {
   appearance: none; position: absolute; inset: 23px 0 auto; width: 100%; height: 18px;
@@ -553,6 +565,7 @@ th[aria-sort="descending"] .order-down { border-top-color: var(--ink); }
 .sample-gallery { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 32px 24px; }
 .sample-gallery .empty { grid-column: 1 / -1; }
 .sample-tile { display: grid; align-content: start; text-align: left; border: 0; background: transparent; padding: 0; min-width: 0; }
+.sample-tile[aria-pressed="true"] img { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sample-tile img { width: 100%; aspect-ratio: 16 / 10; background: var(--stage); object-fit: contain; border-radius: 4px; }
 .sample-tile-instruction {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
@@ -570,7 +583,9 @@ th[aria-sort="descending"] .order-down { border-top-color: var(--ink); }
   .sample-gallery { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @media (max-width: 767px) {
-  .sample-feature { row-gap: 24px; }
+  .sample-feature { row-gap: 8px; }
+  .sample-feature-media, .sample-explorer-timeline, .sample-feature-info { grid-column: 1; }
+  .sample-feature-info { grid-row: 3; padding-top: 16px; contain: none; }
   .sample-feature-instruction { font-size: 21px; }
   .sample-filter-switches { margin-top: 40px; }
   .sample-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px; }
