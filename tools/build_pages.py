@@ -7,7 +7,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
-SITE_REVISION = '?v=t02-benchmark'
+SITE_REVISION = '?v=t02-analysis'
 FILM_REVISION = '?v=t01-live'
 PROJECT_RESOURCES = {
     'Paper': ('arxiv', None),
@@ -305,80 +305,85 @@ def leaderboard():
 </section>'''
 
 
-def bars(items, maximum, fmt):
-    return '<ul class="evidence-bars">' + ''.join(
-        f'<li><div class="bar-label"><span>{name}</span><strong>{fmt.format(value)}</strong></div>'
-        f'<div class="bar-track"><span class="{color}" style="--bar-width:{value / maximum * 100:.4f}%"></span></div></li>'
-        for name, value, color in items
-    ) + '</ul>'
-
-
-def paper_figure(name, alt, caption):
-    source = f'../assets/figures/{name}.png'
-    return f'''<figure class="paper-figure"><a href="{source}" target="_blank" rel="noopener"><img loading="lazy" src="{source}" alt="{alt}"></a><figcaption>{caption}</figcaption></figure>'''
-
-
 def analysis():
-    return intro('Analysis', 'Where grounding loses time', 'What ScreenSpot-Efficiency reveals about temporal validity, inference strategies, and the choice of hardware.') + '''
-<div class="shell section-stack analysis-content">
-  <nav class="section-nav" aria-label="On this page"><a href="#human">Human comparison</a><a href="#inference">Inference strategies</a><a href="#metric">H-GATE diagnostics</a><a href="#hardware">Hardware</a></nav>
-  <section class="finding" id="human">
-    <div class="finding-copy">
-      <p class="eyebrow">Human comparison</p>
-      <h2>Accuracy drops when timing counts.</h2>
-      <p>The strongest H200 result reported for ScreenSpot-Efficiency reaches 42.2% accuracy and 43.0 H-GATE. The human reference is 99.0% accuracy and 66.2 H-GATE.</p>
-      <p>For every model configuration shown in the main results table, imposing the valid action window reduces spatial accuracy by 5.5–14.3 percentage points.</p>
-      <span class="paper-reference">Paper §4.2</span>
-    </div>
-    <div class="panel chart-panel"><h3>SS-E accuracy on H200</h3><p>Qwen3.5-397B-A17B and the measured human reference</p>
-    ''' + bars([('Model · spatial', 50.8, 'blue'), ('Model · full', 42.2, 'warm'), ('Human · full', 99.0, 'green')], 100, '{:.1f}%') + '''
-    </div>
-  </section>
-  <section class="finding" id="inference">
-    <div class="finding-copy">
-      <p class="eyebrow">Inference strategies</p>
-      <h2>Extra computation can miss the window.</h2>
-      <p>Extended reasoning usually lowered efficiency. Zooming improved full accuracy in all nine H200 comparisons, while H-GATE fell by 1.23–5.52 points.</p>
-      <p>Moderate visual-token reductions improved H-GATE in two of the four complete sweeps. In some settings, lower budgets increased latency, and aggressive reductions lowered accuracy sharply.</p>
-      <span class="paper-reference">Paper §4.3</span>
-    </div>
-    <div class="panel chart-panel"><h3>UI-Venus-1.5-8B on H200</h3><p>Default and zoom-in, Appendix F.2</p>
-    ''' + bars([('Default · H-GATE', 38.06, 'green'), ('Zoom-in · H-GATE', 34.17, 'warm')], 100, '{:.2f}') + '''
-      <div class="pair-details"><p><strong>26.30% → 30.18%</strong><span>Full accuracy</span></p><p><strong>0.93 s → 2.04 s</strong><span>Mean latency</span></p></div>
-    </div>
-    ''' + paper_figure('figure6_visual_budget', 'Accuracy, mean latency and H-GATE across visual-token budgets, and cumulative completion with and without zoom-in.', 'Paper Figure 5. The budget sweeps show why token count alone cannot predict latency or efficiency.') + '''
-  </section>
-  <section class="finding" id="metric">
-    <div class="finding-copy">
-      <p class="eyebrow">Metric diagnostics</p>
-      <h2>Similar means can hide different outcomes.</h2>
-      <p>Holo2-4B-T and OpenCUA-72B both score near 18% accuracy and average roughly 3.2 seconds. They correctly complete 16.38% and 2.45% of tasks within expert time, respectively.</p>
-      <p>Across 51 H200 configurations, replacing the per-task reference with its benchmark mean reverses 18 of 1,275 pairwise orderings. Omitting time spent on failures reverses 128.</p>
-      <span class="paper-reference">Paper §4.4</span>
-    </div>
-    <div class="panel chart-panel"><h3>Correct within expert time</h3><p>Percentage of all SS-E tasks on H200</p>
-    ''' + bars([('Holo2-4B-T', 16.38, 'green'), ('OpenCUA-72B', 2.45, 'blue')], 20, '{:.2f}%') + '''
-      <div class="pair-details"><p><strong>18 / 1,275</strong><span>Reversals with mean reference</span></p><p><strong>128 / 1,275</strong><span>Reversals without failure cost</span></p></div>
-    </div>
-  </section>
-  <section class="finding" id="hardware">
-    <div class="finding-copy">
-      <p class="eyebrow">Hardware and architecture</p>
-      <h2>The best configuration depends on the GPU.</h2>
-      <p>UI-Venus-1.5-8B has nearly unchanged spatial accuracy across three RTX generations, while mean latency falls from 6.44 to 1.37 seconds and H-GATE rises from 21.2 to 36.0.</p>
-      <p>On the tested H200 deployment, Qwen3.5-397B-A17B reaches greater efficiency than the dense 27B variant, with 43.0 vs. 35.1 H-GATE and 1.45 vs. 1.86 seconds mean latency.</p>
-      <span class="paper-reference">Paper §4.5</span>
-    </div>
-    <div class="panel chart-panel"><h3>The same model on three GPUs</h3><p>Mean latency in seconds for UI-Venus-1.5-8B</p>
-    ''' + bars([('RTX 3090', 6.44, 'warm'), ('RTX 4090', 1.99, 'blue'), ('RTX 5090', 1.37, 'green')], 7, '{:.2f} s') + '''
-    </div>
-  </section>
-  <section class="panel further-analysis" aria-labelledby="further-title">
-    <h2 id="further-title">Additional findings</h2>
-    <details><summary>Observation and waiting</summary><p>On 80 send-after-upload tasks, explicit waiting raises UI-Venus-2-9B accuracy from 0% to 48.8% and H-GATE from 30.2 to 46.3. On 390 tasks with valid windows of at most three seconds that begin at clip onset, enabling waiting changes accuracy by at most 0.7 points. Appendix E</p></details>
-    <details><summary>Specialized post-training</summary><p>On H200, UI-Venus-2-9B improves ScreenSpot-Efficiency accuracy by 11.6 points and H-GATE by 5.1 points over its Qwen3.5-9B initialization. On some simpler benchmarks, higher accuracy coincides with lower H-GATE. Appendix E</p></details>
-    <details><summary>Human preference and metric choice</summary><p>On 200 random comparisons, H-GATE agrees with the majority judgment in 84.0% of cases, compared with 77.0% for mean latency and 60.75% for accuracy. These figures apply to the sampled judgments and configurations. Paper §4.4</p></details>
-  </section>
+    return '''<section class="page-heading shell">
+  <h1>Where grounding loses time</h1>
+  <p class="page-subtitle">What ScreenSpot-Efficiency reveals about temporal validity, inference strategies, and the choice of hardware.</p>
+</section>
+<div class="analysis-layout shell">
+  <nav class="analysis-nav" aria-label="On this page">
+    <a href="#human">Human comparison</a>
+    <a href="#inference">Inference strategies</a>
+    <a href="#metric">H-GATE diagnostics</a>
+    <a href="#hardware">Hardware</a>
+  </nav>
+  <article class="analysis-article">
+    <section class="research-section" id="human">
+      <div class="research-prose">
+        <h2>Accuracy drops when timing counts.</h2>
+        <p>The strongest H200 result reported for ScreenSpot-Efficiency reaches 42.2% accuracy and 43.0 H-GATE. The human reference is 99.0% accuracy and 66.2 H-GATE.</p>
+        <p>For every model configuration shown in the main results table, imposing the valid action window reduces spatial accuracy by 5.5–14.3 percentage points.</p>
+      </div>
+      <figure class="research-figure" id="accuracy-plot">
+        <h3>Accuracy and mean latency on H200</h3>
+      </figure>
+      <figure class="research-figure" id="temporal-plot">
+        <h3>Spatial localization and full accuracy</h3>
+        <figcaption>Acc-S is shown with open markers. Acc is shown with solid markers. Configurations are from the main results table.</figcaption>
+      </figure>
+    </section>
+    <section class="research-section" id="inference">
+      <div class="research-prose">
+        <h2>Extra computation can miss the window.</h2>
+        <p>Extended reasoning usually lowered efficiency. Zooming improved full accuracy in all nine H200 comparisons, while H-GATE fell by 1.23–5.52 points.</p>
+        <p>Moderate visual-token reductions improved H-GATE in two of the four complete sweeps. In some settings, lower budgets increased latency, and aggressive reductions lowered accuracy sharply.</p>
+      </div>
+      <figure class="research-figure" id="zoom-plot">
+        <h3>H-GATE changes from default to zoom-in</h3>
+        <figcaption>Each arrow starts at the default configuration and ends at the zoom-in result on H200.</figcaption>
+      </figure>
+      <div class="research-figure" aria-labelledby="budget-heading">
+        <h3 id="budget-heading">H-GATE across visual-token budgets</h3>
+        <div class="research-multiples budget-multiples" id="budget-plots"></div>
+      </div>
+    </section>
+    <section class="research-section" id="metric">
+      <div class="research-prose">
+        <h2>Similar means can hide different outcomes.</h2>
+        <p>Holo2-4B-T and OpenCUA-72B both score near 18% accuracy and average roughly 3.2 seconds. They correctly complete 16.38% and 2.45% of tasks within expert time, respectively.</p>
+        <p>Across 51 H200 configurations, replacing the per-task reference with its benchmark mean reverses 18 of 1,275 pairwise orderings. Omitting time spent on failures reverses 128.</p>
+      </div>
+      <div class="research-figure">
+        <h3>Two configurations with similar overall accuracy</h3>
+        <table class="research-table">
+          <thead><tr><th scope="col">Model</th><th scope="col">Acc</th><th scope="col">Mean (s)</th><th scope="col">Acc@Human</th><th scope="col">H-GATE</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Holo2-4B-T</th><td>18.0%</td><td>3.32</td><td>16.38%</td><td>33.5</td></tr>
+            <tr><th scope="row">OpenCUA-72B</th><td>18.2%</td><td>3.14</td><td>2.45%</td><td>23.3</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="research-section" id="hardware">
+      <div class="research-prose">
+        <h2>The best configuration depends on the GPU.</h2>
+        <p>UI-Venus-1.5-8B has nearly unchanged spatial accuracy across three RTX generations, while mean latency falls from 6.44 to 1.37 seconds and H-GATE rises from 21.2 to 36.0.</p>
+        <p>On the tested H200 deployment, Qwen3.5-397B-A17B reaches greater efficiency than the dense 27B variant, with 43.0 vs. 35.1 H-GATE and 1.45 vs. 1.86 seconds mean latency.</p>
+      </div>
+      <div class="research-figure" aria-labelledby="gpu-heading">
+        <h3 id="gpu-heading">UI-Venus-1.5-8B across three RTX generations</h3>
+        <div class="research-multiples gpu-multiples" id="hardware-plots"></div>
+      </div>
+    </section>
+    <section class="research-notes" aria-labelledby="further-title">
+      <h2 id="further-title">Additional findings</h2>
+      <div>
+        <section><h3>Observation and waiting</h3><p>On 80 send-after-upload tasks, explicit waiting raises UI-Venus-2-9B accuracy from 0% to 48.8% and H-GATE from 30.2 to 46.3. On 390 tasks with valid windows of at most three seconds that begin at clip onset, enabling waiting changes accuracy by at most 0.7 points.</p></section>
+        <section><h3>Specialized post-training</h3><p>On H200, UI-Venus-2-9B improves ScreenSpot-Efficiency accuracy by 11.6 points and H-GATE by 5.1 points over its Qwen3.5-9B initialization. On some simpler benchmarks, higher accuracy coincides with lower H-GATE.</p></section>
+        <section><h3>Human preference and metric choice</h3><p>On 200 random comparisons, H-GATE agrees with the majority judgment in 84.0% of cases, compared with 77.0% for mean latency and 60.75% for accuracy. These figures apply to the sampled judgments and configurations.</p></section>
+      </div>
+    </section>
+  </article>
 </div>'''
 
 
@@ -403,7 +408,7 @@ def page(route, title, description, content):
         for slug, label, _ in NAV
     )
     script = {
-        '': 'home.js', 'benchmark': 'benchmark.js', 'leaderboard': 'leaderboard.js', 'samples': 'samples.js',
+        '': 'home.js', 'benchmark': 'benchmark.js', 'leaderboard': 'leaderboard.js', 'analysis': 'analysis.js', 'samples': 'samples.js',
     }.get(route)
     asset_version = SITE_REVISION
     javascript = f'  <script type="module" src="{root}assets/{script}{asset_version}"></script>\n' if script else ''

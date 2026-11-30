@@ -103,6 +103,38 @@ def leaderboard(tables):
     return {'gpus': list(GPUS.values()), 'human': human, 'results': results}
 
 
+def analysis_tables(tables):
+    appendix = tables / 'appendix'
+    main = []
+    for row in table_rows(tables / 'hgate_main.tex'):
+        if len(row) != 18 or not re.fullmatch(r'\d+(?:\.\d+)?', row[2]):
+            continue
+        if row[0]:
+            family = clean(re.sub(r'\\cite\{[^}]+\}', '', row[0]))
+        main.append({'model': f'{family}-{row[1]}', 'accS': number(row[2]), 'acc': number(row[3])})
+
+    zoom = collections.defaultdict(dict)
+    for row in table_rows(appendix / 'tab_F2_zoom.tex'):
+        if len(row) != 10 or row[1] not in ('Default', 'Zoom-in'):
+            continue
+        if row[0]:
+            model = row[0]
+        zoom[model][row[1]] = values(row[2:8])
+
+    budgets = collections.defaultdict(list)
+    for row in table_rows(appendix / 'tab_G_budget.tex'):
+        if len(row) != 10 or not re.fullmatch(r'\d+(?:\.\d+)?', row[1]):
+            continue
+        if row[0]:
+            model = row[0]
+        budgets[model].append({'ratio': number(row[1]), 'tokens': int(number(row[2])), **values(row[3:9])})
+
+    assert main and all(row['accS'] >= row['acc'] for row in main)
+    assert len(zoom) == 9 and all(set(pair) == {'Default', 'Zoom-in'} for pair in zoom.values())
+    assert len(budgets) == 4 and all(len(rows) == 6 for rows in budgets.values())
+    return {'main': main, 'zoom': dict(zoom), 'budgets': dict(budgets)}
+
+
 def taxonomy(tables, dataset):
     categories = []
     for row in table_rows(tables / 'tab_B1_levels.tex'):
@@ -142,7 +174,8 @@ def main():
     output = Path(__file__).resolve().parents[1] / 'docs/data'
     tables = args.paper / 'tab/appendix'
     board = leaderboard(tables)
-    data = {'leaderboard': board, 'benchmark': taxonomy(tables, args.dataset)}
+    data = {'leaderboard': board, 'benchmark': taxonomy(tables, args.dataset),
+            'analysis': analysis_tables(tables.parent)}
     for name, content in data.items():
         (output / f'{name}.json').write_text(json.dumps(content, ensure_ascii=False, indent=2) + '\n')
     print('Exported ranking rows by GPU:', dict(collections.Counter(row['gpu'] for row in board['results'])))
