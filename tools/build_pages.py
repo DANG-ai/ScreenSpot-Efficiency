@@ -1,14 +1,37 @@
 """Write the five standalone GitHub Pages routes."""
 
+from html import escape
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
+PROJECT_RESOURCES = (
+    ('Paper', 'arxiv', 'assets/time-to-ground.pdf'),
+    ('Code', 'github', None),
+    ('Hugging Face', 'hugging-face', None),
+)
 NAV = (
     ('benchmark', 'Benchmark'), ('leaderboard', 'Leaderboard'),
     ('analysis', 'Analysis'), ('samples', 'Samples'),
 )
+
+
+def project_resource_buttons():
+    buttons = []
+    for label, brand, url in PROJECT_RESOURCES:
+        icon = f'<img src="assets/logos/{brand}.png" alt="" width="19" height="19">'
+        content = f'{icon}<span>{escape(label)}</span>'
+        classes = 'button outline resource-button'
+        if url:
+            buttons.append(f'<a class="{classes}" href="{escape(url, quote=True)}">{content}</a>')
+        else:
+            pending = f'{escape(label)} (coming soon)'
+            buttons.append(
+                f'<button type="button" class="{classes}" title="{pending}" '
+                f'aria-label="{pending}" disabled>{content}</button>'
+            )
+    return '\n      '.join(buttons)
 
 
 def home():
@@ -20,7 +43,9 @@ def home():
     <p class="hero-description">ScreenSpot-Efficiency evaluates whether GUI agents can find the right target and respond in time on real interfaces, using per-task timings from 11 human experts.</p>
     <div class="actions">
       <a class="button primary" href="leaderboard/">View leaderboard</a>
-      <a class="button outline" href="assets/time-to-ground.pdf">Read the paper</a>
+    </div>
+    <div class="resource-links" role="group" aria-label="Project resources">
+      ''' + project_resource_buttons() + '''
     </div>
   </div>
   <figure class="intro">
@@ -248,14 +273,15 @@ def samples():
 
 def page(route, title, description, content):
     root = './' if route == '' else '../'
+    current_page = ' aria-current="page"'
     links = ''.join(
-        f'<a href="{root}{slug}/"{" aria-current=\"page\"" if slug == route else ""}>{label}</a>'
+        f'<a href="{root}{slug}/"{current_page if slug == route else ""}>{label}</a>'
         for slug, label in NAV
     )
     script = {
         '': 'home.js', 'benchmark': 'benchmark.js', 'leaderboard': 'leaderboard.js', 'samples': 'samples.js',
     }.get(route)
-    asset_version = '?v=motion' if route == '' else ''
+    asset_version = '?v=resources' if route == '' else ''
     javascript = f'  <script type="module" src="{root}assets/{script}{asset_version}"></script>\n' if script else ''
     full_title = f'{title} · {NAME}' if route else f'Time to Ground · {NAME}'
     return f'''<!doctype html>
@@ -275,7 +301,7 @@ def page(route, title, description, content):
   <div class="shell header-inner">
     <a class="wordmark" href="{root}" aria-label="ScreenSpot-Efficiency home"><span class="brand-mark" aria-hidden="true"><i></i></span>{NAME}</a>
     <nav class="main-nav" aria-label="Main navigation">{links}</nav>
-    <a class="repo-link" href="{REPO}">GitHub</a>
+    <a class="repo-link" href="{REPO}" aria-label="GitHub website repository">GitHub</a>
   </div>
 </header>
 <main id="main">{content}</main>

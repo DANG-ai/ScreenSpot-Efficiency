@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#f6f8fa">
   <title>Time to Ground · ScreenSpot-Efficiency</title>
   <link rel="icon" href="./assets/favicon.png" type="image/png">
-  <link rel="stylesheet" href="./assets/site.css?v=motion">
-  <script type="module" src="./assets/home.js?v=motion"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=resources">
+  <script type="module" src="./assets/home.js?v=resources"></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
@@ -16,7 +16,7 @@
   <div class="shell header-inner">
     <a class="wordmark" href="./" aria-label="ScreenSpot-Efficiency home"><span class="brand-mark" aria-hidden="true"><i></i></span>ScreenSpot-Efficiency</a>
     <nav class="main-nav" aria-label="Main navigation"><a href="./benchmark/">Benchmark</a><a href="./leaderboard/">Leaderboard</a><a href="./analysis/">Analysis</a><a href="./samples/">Samples</a></nav>
-    <a class="repo-link" href="https://github.com/DANG-ai/ScreenSpot-Efficiency">GitHub</a>
+    <a class="repo-link" href="https://github.com/DANG-ai/ScreenSpot-Efficiency" aria-label="GitHub website repository">GitHub</a>
   </div>
 </header>
 <main id="main"><section class="hero shell">
@@ -27,7 +27,11 @@
     <p class="hero-description">ScreenSpot-Efficiency evaluates whether GUI agents can find the right target and respond in time on real interfaces, using per-task timings from 11 human experts.</p>
     <div class="actions">
       <a class="button primary" href="leaderboard/">View leaderboard</a>
-      <a class="button outline" href="assets/time-to-ground.pdf">Read the paper</a>
+    </div>
+    <div class="resource-links" role="group" aria-label="Project resources">
+      <a class="button outline resource-button" href="assets/time-to-ground.pdf"><img src="assets/logos/arxiv.png" alt="" width="19" height="19"><span>Paper</span></a>
+      <button type="button" class="button outline resource-button" title="Code (coming soon)" aria-label="Code (coming soon)" disabled><img src="assets/logos/github.png" alt="" width="19" height="19"><span>Code</span></button>
+      <button type="button" class="button outline resource-button" title="Hugging Face (coming soon)" aria-label="Hugging Face (coming soon)" disabled><img src="assets/logos/hugging-face.png" alt="" width="19" height="19"><span>Hugging Face</span></button>
     </div>
   </div>
   <figure class="intro">
