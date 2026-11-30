@@ -75,7 +75,8 @@ p + p { margin-top: 1em; }
 .hero-description { margin-block: 16px 24px; color: var(--muted); max-width: 42ch; font-size: 1.04rem; }
 .intro { min-width: 0; }
 .intro-art { position: relative; overflow: hidden; background: var(--night); border: 1px solid #173247; border-radius: var(--radius); aspect-ratio: 8 / 5; box-shadow: 0 16px 32px rgb(28 53 75 / .11); }
-.intro-art picture, .intro-art img { width: 100%; height: 100%; object-fit: cover; }
+.intro-art picture, .intro-art video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.intro-art img { width: 100%; height: 100%; object-fit: cover; }
 .intro figcaption { margin-top: 10px; display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .79rem; }
 .intro figcaption span:last-child { font: 500 .75rem/1.65 var(--mono); white-space: nowrap; }
 .intro-toggle { position: absolute; right: 12px; bottom: 12px; background: rgb(16 36 56 / .92); color: white; border: 1px solid rgb(255 255 255 / .45); min-height: 38px; padding: 0 11px; border-radius: 7px; font-size: .8rem; font-weight: 670; }

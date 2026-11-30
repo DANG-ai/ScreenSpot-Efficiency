@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#f6f8fa">
   <title>Time to Ground · ScreenSpot-Efficiency</title>
   <link rel="icon" href="./assets/favicon.png" type="image/png">
-  <link rel="stylesheet" href="./assets/site.css?v=576">
-  <script type="module" src="./assets/home.js?v=576"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=motion">
+  <script type="module" src="./assets/home.js?v=motion"></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
@@ -32,14 +32,16 @@
   </div>
   <figure class="intro">
     <div class="intro-art">
-      <picture id="intro-media">
-        <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-576-poster.webp">
-        <img id="intro-image" width="960" height="600" src="assets/media/intro-576.webp" fetchpriority="high"
+      <video id="intro-media" width="1200" height="750" muted playsinline loop preload="none" aria-hidden="true"
+             data-src="assets/media/intro-motion.mp4"></video>
+      <picture id="intro-poster">
+        <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-title.webp">
+        <img width="1200" height="750" src="assets/media/intro-motion-cover.webp" fetchpriority="high"
              alt="Four benchmark interfaces widen into a mosaic of 576 task recordings. The final card credits OpenDataLab, Shanghai Jiao Tong University and Tsinghua University.">
       </picture>
-      <button class="intro-toggle" id="intro-toggle" type="button" aria-controls="intro-media" aria-label="Pause animation" hidden>Pause</button>
+      <button class="intro-toggle" id="intro-toggle" type="button" aria-controls="intro-media" aria-label="Play sample mosaic" hidden>Play</button>
     </div>
-    <figcaption><span>Representative SS-E recordings</span><span>576 sample frames</span></figcaption>
+    <figcaption><span>Representative SS-E recordings</span><span>576 sample videos</span></figcaption>
   </figure>
 </section>
 <section class="shell" aria-label="Benchmark headline statistics">

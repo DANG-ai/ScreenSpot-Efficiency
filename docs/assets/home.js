@@ -1,23 +1,42 @@
 import {byId} from './site.js';
 
 const button = byId('intro-toggle');
-const poster = byId('intro-media').querySelector('source');
+const video = byId('intro-media');
+const poster = byId('intro-poster');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let playing = !reducedMotion.matches;
 
-function showMotion() {
-  poster.media = playing ? 'not all' : 'all';
-  button.textContent = playing ? 'Pause' : 'Play';
-  button.setAttribute('aria-label', button.textContent + ' animation');
+function updateButton() {
+  const action = video.paused ? 'Play' : 'Pause';
+  button.textContent = action;
+  button.setAttribute('aria-label', action + ' sample mosaic');
 }
 
+function play() {
+  if (!video.getAttribute('src')) video.src = video.dataset.src;
+  video.play().catch(updateButton);
+}
+
+video.addEventListener('play', updateButton);
+video.addEventListener('pause', updateButton);
+video.addEventListener('playing', () => { poster.hidden = !video.paused; });
+video.addEventListener('error', () => {
+  poster.hidden = false;
+  updateButton();
+});
+
 button.addEventListener('click', () => {
-  playing = !playing;
-  showMotion();
+  if (video.paused) play();
+  else video.pause();
 });
+
 reducedMotion.addEventListener('change', (event) => {
-  playing = !event.matches;
-  showMotion();
+  if (event.matches) {
+    video.pause();
+    poster.hidden = false;
+  } else {
+    play();
+  }
 });
-showMotion();
+
 button.hidden = false;
+if (!reducedMotion.matches) play();

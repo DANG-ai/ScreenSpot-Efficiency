@@ -25,14 +25,16 @@ def home():
   </div>
   <figure class="intro">
     <div class="intro-art">
-      <picture id="intro-media">
-        <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-576-poster.webp">
-        <img id="intro-image" width="960" height="600" src="assets/media/intro-576.webp" fetchpriority="high"
+      <video id="intro-media" width="1200" height="750" muted playsinline loop preload="none" aria-hidden="true"
+             data-src="assets/media/intro-motion.mp4"></video>
+      <picture id="intro-poster">
+        <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-title.webp">
+        <img width="1200" height="750" src="assets/media/intro-motion-cover.webp" fetchpriority="high"
              alt="Four benchmark interfaces widen into a mosaic of 576 task recordings. The final card credits OpenDataLab, Shanghai Jiao Tong University and Tsinghua University.">
       </picture>
-      <button class="intro-toggle" id="intro-toggle" type="button" aria-controls="intro-media" aria-label="Pause animation" hidden>Pause</button>
+      <button class="intro-toggle" id="intro-toggle" type="button" aria-controls="intro-media" aria-label="Play sample mosaic" hidden>Play</button>
     </div>
-    <figcaption><span>Representative SS-E recordings</span><span>576 sample frames</span></figcaption>
+    <figcaption><span>Representative SS-E recordings</span><span>576 sample videos</span></figcaption>
   </figure>
 </section>
 <section class="shell" aria-label="Benchmark headline statistics">
@@ -253,7 +255,7 @@ def page(route, title, description, content):
     script = {
         '': 'home.js', 'benchmark': 'benchmark.js', 'leaderboard': 'leaderboard.js', 'samples': 'samples.js',
     }.get(route)
-    asset_version = '?v=576' if route == '' else ''
+    asset_version = '?v=motion' if route == '' else ''
     javascript = f'  <script type="module" src="{root}assets/{script}{asset_version}"></script>\n' if script else ''
     full_title = f'{title} · {NAME}' if route else f'Time to Ground · {NAME}'
     return f'''<!doctype html>

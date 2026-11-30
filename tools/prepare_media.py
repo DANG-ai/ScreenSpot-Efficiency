@@ -1,4 +1,4 @@
-"""Create web demonstration clips, source-derived stills, and the opening WebP."""
+"""Create web demonstration clips and the opening video mosaic."""
 
 import argparse
 import concurrent.futures
@@ -9,7 +9,8 @@ import re
 import subprocess
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
 PROJECT = Path(__file__).resolve().parents[1]
 ASSETS = PROJECT / 'docs/assets'
@@ -38,9 +39,9 @@ MOSAIC_CENTER = [
     [8, 1977, 8052, 4713, 1319, 8207, 7292, 5250],
     [8193, 4889, 3402, 4628, 5982, 5141, 2810, 5365],
     [327, 6739, 7340, 5730, 8996, 7588, 1761, 8267],
-    [4769, 3823, 6641, 283, 1566, 4822, 8004, 5994],
+    [4769, 3823, 6641, 283, 8651, 4822, 8004, 5994],
     [7030, 4612, 5282, 5461, 4776, 3037, 8147, 1631],
-    [3076, 7025, 6887, 4735, 8035, 4644, 8095, 8651],
+    [3076, 7025, 6887, 4735, 8035, 4644, 8095, 1566],
     [4596, 8449, 1803, 5728, 5865, 6511, 2001, 8177],
     [1208, 9019, 5307, 1995, 7140, 4692, 3310, 8327],
 ]
@@ -132,33 +133,99 @@ def mosaic_tiles(dataset):
             yield row, column, sample, record, in_center
 
 
-def mosaic(dataset, staging):
-    tile_size = 398, 248
-    step_x, step_y = 400, 250
-    output = Image.new('RGB', (step_x * MOSAIC_SIDE, step_y * MOSAIC_SIDE), '#132a38')
+MOSAIC_SIZE = (1200, 750)
+MOSAIC_FPS = 24
+PLAYBACK_SPEED = 1.2
+# Begin near a visible change in the four clips that headline the mosaic.
+CLOSE_UP_STARTS = {283: 0, 8651: .85, 5461: 2.85, 4776: 0}
+ZOOM_START = 1.25
+ZOOM_END = 6.1
+MOSAIC_END = 8.1
+TITLE_START = 8.85
+TITLE_END = 11.35
+LOOP_END = 12.05
 
-    def collect(sample, record, in_center):
-        start, stop = windows(record)[0]
-        second = max(0, min(float(record['duration']) / 1000 - .15, (start + stop) / 2))
-        path = staging / f'{sample:04}.jpg'
-        if not path.is_file():
-            frame(dataset, sample, second, path, 760 if in_center else 420)
-        with Image.open(path) as screenshot:
-            tile = screenshot.convert('RGB')
-        if tile.width / tile.height < .9:
-            backdrop = ImageOps.fit(tile, tile_size).point(lambda value: int(value * .54))
-            tile.thumbnail(tile_size, Image.Resampling.LANCZOS)
-            backdrop.paste(tile, ((tile_size[0] - tile.width) // 2, 0))
-            return backdrop
-        return ImageOps.fit(tile, tile_size, centering=(.5, .46))
 
+def tile_layout(second):
+    width, height = MOSAIC_SIZE
+    progress = min(1, max(0, (second - ZOOM_START) / (ZOOM_END - ZOOM_START)))
+    eased = (1 - math.cos(math.pi * progress)) / 2
+    span = 2 * (MOSAIC_SIDE / 2) ** eased
+    step_x, step_y = width / span, height / span
+    x_origin = (width - step_x * MOSAIC_SIDE) / 2
+    y_origin = (height - step_y * MOSAIC_SIDE) / 2
+    layout = []
+    for row in range(MOSAIC_SIDE):
+        top = round(y_origin + row * step_y)
+        bottom = round(y_origin + (row + 1) * step_y) - 1
+        if bottom <= 0 or top >= height:
+            continue
+        for col in range(MOSAIC_SIDE):
+            left = round(x_origin + col * step_x)
+            right = round(x_origin + (col + 1) * step_x) - 1
+            if right > 0 and left < width:
+                layout.append(((row, col), (left, top), (right - left, bottom - top)))
+    return layout
+
+
+def decode_tile(dataset, staging, sample, record, size, first_frame):
+    width, height = size
+    valid_start = windows(record)[0][0]
+    clip_duration = float(record['duration']) / 1000
+    wanted_length = min(clip_duration, (TITLE_START - first_frame / MOSAIC_FPS) * PLAYBACK_SPEED + .25)
+    start = max(0, min(valid_start - .25, clip_duration - wanted_length))
+    start = CLOSE_UP_STARTS.get(sample, start)
+    wanted_length = min(wanted_length, clip_duration - start)
+    tile_path = staging / f'{sample:04}-{width}-{height}-{start:.3f}-{wanted_length:.3f}.rgb'
+    frame_bytes = width * height * 3
+    if not tile_path.exists() or tile_path.stat().st_size < frame_bytes:
+        video_filter = (
+            f'setpts=PTS/{PLAYBACK_SPEED},fps={MOSAIC_FPS},'
+            f'scale={width}:{height}:force_original_aspect_ratio=decrease:force_divisible_by=2,'
+            f'pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:0x243849,setsar=1'
+        )
+        subprocess.run([
+            'ffmpeg', '-y', '-v', 'error', '-threads', '2', '-filter_threads', '1',
+            '-ss', f'{start:.3f}', '-i', str(dataset / f'videos/{sample:04}.mp4'),
+            '-t', f'{wanted_length / PLAYBACK_SPEED:.3f}', '-vf', video_filter,
+            '-an', '-pix_fmt', 'rgb24', '-threads:v', '1', '-f', 'rawvideo', str(tile_path),
+        ], check=True)
+    frame_count, remainder = divmod(tile_path.stat().st_size, frame_bytes)
+    if not frame_count or remainder:
+        raise ValueError(f'Invalid decoded frames for SS-E sample {sample:04}')
+    return np.memmap(tile_path, mode='r', dtype=np.uint8, shape=(frame_count, height, width, 3))
+
+
+def prepare_tiles(dataset, staging, layouts):
     cells = list(mosaic_tiles(dataset))
     assert len(cells) == len({sample for _, _, sample, _, _ in cells}) == MOSAIC_SIDE ** 2
+
+    first_seen = {}
+    for frame_index, layout in enumerate(layouts):
+        for position, _, _ in layout:
+            first_seen.setdefault(position, frame_index)
+    if len(first_seen) != len(cells):
+        raise ValueError('Some samples never enter the field of view')
+
+    midpoint = MOSAIC_SIDE // 2
     with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
-        jobs = [(row, column, pool.submit(collect, sample, record, central))
-                for row, column, sample, record, central in cells]
-        for row, column, job in jobs:
-            output.paste(job.result(), (column * step_x + 1, row * step_y + 1))
+        jobs = {}
+        for row, col, sample, record, central in cells:
+            position = row, col
+            close_up = all(midpoint - 1 <= coordinate <= midpoint for coordinate in position)
+            size = (640, 400) if close_up else (224, 140) if central else (96, 60)
+            activation = first_seen[position]
+            jobs[position] = (activation, pool.submit(decode_tile, dataset, staging, sample, record, size, activation))
+        return {position: (activation, job.result()) for position, (activation, job) in jobs.items()}
+
+
+def render_mosaic(layout, clips, frame_index):
+    output = Image.new('RGB', MOSAIC_SIZE, '#132a38')
+    for position, origin, size in layout:
+        activation, frames = clips[position]
+        source = frames[(frame_index - activation) % len(frames)]
+        tile = Image.fromarray(source).resize(size, Image.Resampling.BILINEAR)
+        output.paste(tile, origin)
     return output
 
 
@@ -192,32 +259,45 @@ def end_card(mosaic_image, font_dir):
     return field
 
 
-def generate_animation(mosaic_image, font_dir):
-    size = 960, 600
-    stem = f'intro-{MOSAIC_SIDE ** 2}'
-    overview = mosaic_image.resize(size, Image.Resampling.LANCZOS)
-    final = end_card(overview, font_dir)
-    final.save(MEDIA / f'{stem}-poster.webp', 'WEBP', quality=88)
-    source_width, source_height = mosaic_image.size
-    sequence, durations = [], []
-    for index in range(73):
-        progress = index / 72
-        eased = (1 - math.cos(math.pi * progress)) / 2
-        zoom = (2 / MOSAIC_SIDE) ** (1 - eased)
-        bounds = (source_width * (1 - zoom) / 2, source_height * (1 - zoom) / 2,
-                  source_width * (1 + zoom) / 2, source_height * (1 + zoom) / 2)
-        sequence.append(mosaic_image.resize(size, Image.Resampling.LANCZOS, box=bounds))
-        holds = {0: 920, 38: 380, 72: 1150}
-        durations.append(holds.get(index, 65))
+def generate_animation(dataset, staging, font_dir):
+    active_frames = math.ceil(TITLE_START * MOSAIC_FPS)
+    layouts = [tile_layout(index / MOSAIC_FPS) for index in range(active_frames)]
+    clips = prepare_tiles(dataset, staging, layouts)
+    opening = render_mosaic(layouts[0], clips, 0)
+    overview = render_mosaic(layouts[-1], clips, len(layouts) - 1)
+    title = end_card(overview, font_dir).resize(MOSAIC_SIZE, Image.Resampling.LANCZOS)
+    opening.save(MEDIA / 'intro-motion-cover.webp', 'WEBP', quality=86)
+    title.save(MEDIA / 'intro-motion-title.webp', 'WEBP', quality=88)
 
-    for step in range(1, 11):
-        sequence.append(Image.blend(overview, final, step / 10))
-        durations.append(70 if step < 10 else 2800)
-    for step in range(1, 9):
-        sequence.append(Image.blend(final, sequence[0], step / 9))
-        durations.append(70)
-    sequence[0].save(MEDIA / f'{stem}.webp', 'WEBP', save_all=True, append_images=sequence[1:],
-                     duration=durations, loop=0, quality=65, method=4, allow_mixed=True)
+    width, height = MOSAIC_SIZE
+    destination = MEDIA / 'intro-motion.mp4'
+    command = [
+        'ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+        '-s', f'{width}x{height}', '-r', str(MOSAIC_FPS), '-i', 'pipe:0',
+        '-c:v', 'libx264', '-threads', '6', '-preset', 'fast', '-crf', '20',
+        '-maxrate', '4200k', '-bufsize', '5600k', '-pix_fmt', 'yuv420p',
+        '-g', str(2 * MOSAIC_FPS), '-movflags', '+faststart', str(destination),
+    ]
+    print(f'Compositing {len(clips)} video sources at {MOSAIC_FPS} fps.', flush=True)
+    with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
+        title_bytes = title.tobytes()
+        for index in range(round(LOOP_END * MOSAIC_FPS)):
+            second = index / MOSAIC_FPS
+            if index < active_frames:
+                frame = render_mosaic(layouts[index], clips, index)
+                if second >= MOSAIC_END:
+                    fade = (second - MOSAIC_END) / (TITLE_START - MOSAIC_END)
+                    frame = Image.blend(frame, title, fade)
+                raw = frame.tobytes()
+            elif second < TITLE_END:
+                raw = title_bytes
+            else:
+                fade = (second - TITLE_END) / (LOOP_END - TITLE_END)
+                raw = Image.blend(title, opening, fade).tobytes()
+            encoder.stdin.write(raw)
+        encoder.stdin.close()
+        if encoder.wait():
+            raise subprocess.CalledProcessError(encoder.returncode, command)
 
 
 def main():
@@ -229,8 +309,7 @@ def main():
     args = parser.parse_args()
     args.staging.mkdir(parents=True, exist_ok=True)
     MEDIA.mkdir(parents=True, exist_ok=True)
-    source = mosaic(args.dataset, args.staging)
-    generate_animation(source, args.font_dir)
+    generate_animation(args.dataset, args.staging, args.font_dir)
     print(f'Generated the opening animation with {MOSAIC_SIDE ** 2} unique samples.', flush=True)
     if args.intro_only:
         return
