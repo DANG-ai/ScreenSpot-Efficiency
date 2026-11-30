@@ -1,104 +1,211 @@
 """Write the five standalone GitHub Pages routes."""
 
+import json
 from html import escape
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
-PAPER_URL = None
-PROJECT_RESOURCES = (
-    ('Paper', 'arxiv', PAPER_URL),
-    ('Code', 'github', None),
-    ('Hugging Face', 'hugging-face', None),
-)
+PROJECT_RESOURCES = {
+    'Paper': ('arxiv', None),
+    'Code': ('github', None),
+    'Hugging Face': ('huggingface', None),
+}
 NAV = (
-    ('benchmark', 'Benchmark'), ('leaderboard', 'Leaderboard'),
-    ('analysis', 'Analysis'), ('samples', 'Samples'),
+    ('benchmark', 'Benchmark', 'Task taxonomy, application domains, platforms, and UI languages.'),
+    ('leaderboard', 'Leaderboard', 'H-GATE, accuracy, and latency on ScreenSpot-Efficiency across seven GPU types.'),
+    ('analysis', 'Analysis', 'How reasoning, zooming, visual-token budgets, and hardware change efficiency.'),
+    ('samples', 'Samples', 'Screen recordings with their instructions and valid action windows.'),
+)
+
+
+# Source: cvpr/arxiv_latex/frontpage.tex. Keep author order and affiliation marks.
+AUTHORS = (
+    ('Chenhao Dang', '1,2'), ('Jiahe Song', '1,2'), ('Tonghan Wang', '3'),
+    ('Xiaoce Wang', '3,*'), ('Li Meng', '4,*'), ('Chuang Wang', '1,2'),
+    ('Hengrui Kang', '1,2'), ('Zhutao Lv', '5'), ('Junyan Ye', '5'),
+    ('Conghui He', '2,†'), ('Weijia Li', '3,2,†'),
+)
+AFFILIATIONS = (
+    'Shanghai Jiao Tong University', 'Shanghai Artificial Intelligence Laboratory',
+    'Tsinghua University', 'Sichuan Agricultural University', 'Sun Yat-sen University',
+)
+CONTACTS = ('dangchenhao@pjlab.org.cn', 'liweijia@sz.tsinghua.edu.cn')
+INSTITUTIONS = (
+    ('opendatalab', 'OpenDataLab'), ('sjtu', 'Shanghai Jiao Tong University'),
+    ('tsinghua', 'Tsinghua University'),
 )
 
 
 def project_resource_buttons():
     buttons = []
-    for label, brand, url in PROJECT_RESOURCES:
-        icon = f'<img src="assets/logos/{brand}.png" alt="" width="19" height="19">'
-        content = f'{icon}<span>{escape(label)}</span>'
-        classes = 'button outline resource-button'
+    for label, (brand, url) in PROJECT_RESOURCES.items():
+        content = (
+            '<svg width="16" height="16" aria-hidden="true">'
+            f'<use href="assets/logos/resources.svg#{brand}"/></svg>{label}'
+        )
         if url:
-            buttons.append(f'<a class="{classes}" href="{escape(url, quote=True)}">{content}</a>')
+            buttons.append(f'<a class="resource-button" href="{escape(url, quote=True)}">{content}</a>')
         else:
-            pending = f'{escape(label)} (coming soon)'
             buttons.append(
-                f'<button type="button" class="{classes}" title="{pending}" '
-                f'aria-label="{pending}" disabled>{content}</button>'
+                f'<button type="button" class="resource-button" title="Coming soon" '
+                f'aria-disabled="true" disabled>{content}</button>'
             )
     return '\n      '.join(buttons)
 
 
+def paper_metadata():
+    authors = ' '.join(f'<span>{name}<sup>{mark}</sup></span>' for name, mark in AUTHORS)
+    affiliations = ' '.join(
+        f'<span><sup>{number}</sup>{name}</span>' for number, name in enumerate(AFFILIATIONS, 1)
+    )
+    return f'''<div class="paper-metadata">
+      <p class="paper-authors">{authors}</p>
+      <p class="paper-affiliations">{affiliations}</p>
+      <p class="paper-notes"><span><sup>*</sup>Equal contribution</span> <span><sup>†</sup>Corresponding authors</span></p>
+      <div class="resource-links" role="group" aria-label="Project resources">
+        {project_resource_buttons()}
+      </div>
+    </div>'''
+
+
+def sample_excerpt(sample, label):
+    sample_id = sample['id']
+    duration = sample['duration']
+    expert = sample['expert']
+    instruction = escape(sample['instruction'])
+    action_windows = ''.join(
+        f'<rect class="valid-window" x="{start / duration:.4%}" y="29" '
+        f'width="{(end - start) / duration:.4%}" height="6"/>'
+        for start, end in sample['windows']
+    )
+    timing = ', '.join(f'{start:g} to {end:g}' for start, end in sample['windows'])
+    return f'''<figure class="home-sample">
+      <p class="sample-kind">{label}</p>
+      <div class="sample-recording">
+        <video muted loop playsinline preload="none" data-poster="assets/media/{sample_id}.jpg"
+               data-src="assets/media/{sample_id}.mp4" aria-label="{label} screen recording"></video>
+      </div>
+      <figcaption>
+        <p>{instruction}</p>
+        <svg class="home-timeline" height="38" role="img"
+             aria-label="Valid action window: {timing} seconds. Expert mean completion time: {expert:.2f} seconds.">
+          <rect class="timeline-track" y="29" width="100%" height="6"/>
+          {action_windows}
+          <line class="timeline-expert" x1="{expert / duration:.4%}" y1="23" x2="{expert / duration:.4%}" y2="37"/>
+          <text x="{expert / duration:.4%}" y="16" text-anchor="middle">Expert {expert:.2f} s</text>
+          <line class="timeline-head" x1="0.5" y1="26" x2="0.5" y2="37"/>
+        </svg>
+      </figcaption>
+    </figure>'''
+
+
 def home():
-    return '''<section class="hero shell">
-  <div class="hero-copy">
-    <p class="eyebrow"><span class="status-dot"></span> ScreenSpot-Efficiency</p>
-    <h1>Time to<br class="hero-break"> Ground<span>.</span></h1>
-    <p class="hero-question">Can GUI grounding match human efficiency?</p>
-    <p class="hero-description">ScreenSpot-Efficiency evaluates whether GUI agents can find the right target and respond in time on real interfaces, using per-task timings from 11 human experts.</p>
-    <div class="actions">
-      <a class="button primary" href="leaderboard/">View leaderboard</a>
-    </div>
-    <div class="resource-links" role="group" aria-label="Project resources">
-      ''' + project_resource_buttons() + '''
-    </div>
+    benchmark_data = json.loads((SITE / 'data/benchmark.json').read_text())
+    samples = {item['id']: item for item in json.loads((SITE / 'data/samples.json').read_text())}
+    leaderboard_data = json.loads((SITE / 'data/leaderboard.json').read_text())
+    configuration_count = sum(row['gpu'] == 'H200' for row in leaderboard_data['results'])
+    stats = (
+        (f"{sum(item['tasks'] for item in benchmark_data['scenarios']):,}", 'Grounding tasks'),
+        (len(benchmark_data['scenarios']), 'Scenario types'),
+        (len(benchmark_data['platforms']), 'Platforms'),
+        (11, 'Human experts'),
+    )
+    numbers = ''.join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for value, label in stats)
+    sample_pair = sample_excerpt(samples['1995'], 'Routine grounding') + sample_excerpt(
+        samples['0283'], 'Time-sensitive grounding'
+    )
+    module_index = '\n  '.join(
+        f'<a class="index-row grid" href="{slug}/"><span class="index-name">{name}</span>'
+        f'<span class="index-summary">{description}</span><span class="index-arrow" aria-hidden="true">→</span></a>'
+        for slug, name, description in NAV
+    )
+    return f'''<section class="paper-heading shell grid" aria-labelledby="paper-title">
+  <div class="paper-heading-text">
+    <h1 id="paper-title">Time to Ground</h1>
+    <p>Can GUI Grounding Match Human Efficiency?</p>
   </div>
-  <figure class="intro">
-    <div class="intro-art">
-      <video id="intro-media" width="1200" height="750" muted playsinline loop preload="none" aria-hidden="true"
-             data-src="assets/media/intro-motion-2x.mp4"></video>
+  {paper_metadata()}
+</section>
+<section class="film-stage" aria-label="ScreenSpot-Efficiency recordings and results">
+  <div class="shell">
+    <figure class="film">
+      <video id="intro-media" width="1920" height="1200" autoplay muted loop playsinline preload="none" aria-hidden="true">
+        <source media="(max-width: 767px)" data-src="assets/media/intro-motion-2x-narrow.mp4" type="video/mp4">
+        <source data-src="assets/media/intro-motion-2x.mp4" type="video/mp4">
+      </video>
       <picture id="intro-poster">
         <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-2x-title.webp">
-        <img width="1200" height="750" src="assets/media/intro-motion-2x-cover.webp" fetchpriority="high"
-             alt="Four benchmark interfaces widen into a mosaic of 576 task recordings. The final card credits OpenDataLab, Shanghai Jiao Tong University and Tsinghua University.">
+        <img width="1920" height="1200" src="assets/media/intro-motion-2x-cover.webp" fetchpriority="high"
+             alt="Four ScreenSpot-Efficiency recordings widen into a mosaic of benchmark interfaces. The closing frame credits OpenDataLab, Shanghai Jiao Tong University and Tsinghua University.">
       </picture>
-      <button class="intro-toggle" id="intro-toggle" type="button" aria-controls="intro-media" aria-label="Play sample mosaic" hidden>Play</button>
+      <button class="film-toggle" id="intro-toggle" type="button" aria-controls="intro-media"
+              aria-label="Play benchmark film" hidden>
+        <svg class="play-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg>
+        <svg class="pause-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg>
+      </button>
+    </figure>
+    <div class="gap-ruler grid">
+      <div class="ruler-caption">
+        <h2>H-GATE on ScreenSpot-Efficiency</h2>
+        <p>{configuration_count} model configurations on H200</p>
+      </div>
+      <div class="ruler-chart" id="gap-chart">
+        <svg id="gap-plot" width="100%" role="img" aria-label="On H200, the leading model reaches {max(row['hgate'] for row in leaderboard_data['results'] if row['gpu'] == 'H200'):.1f} H-GATE compared with {leaderboard_data['human']['hgate']:.1f} for human experts."></svg>
+        <div id="gap-targets" class="ruler-targets" role="group" aria-label="H-GATE scores. Use arrow keys to move between scores."></div>
+        <output id="gap-detail" class="ruler-detail" aria-hidden="true" hidden></output>
+      </div>
     </div>
-    <figcaption><span>Representative SS-E recordings</span><span>576 sample videos</span></figcaption>
-  </figure>
-</section>
-<section class="shell" aria-label="Benchmark headline statistics">
-  <dl class="stat-strip">
-    <div><dt>Grounding tasks</dt><dd>9,160</dd></div>
-    <div><dt>Scenario types</dt><dd>36</dd></div>
-    <div><dt>Platforms</dt><dd>6</dd></div>
-    <div><dt>Human experts</dt><dd>11</dd></div>
-  </dl>
-</section>
-<section class="shell home-motivation">
-  <div>
-    <p class="eyebrow">Research motivation</p>
-    <h2>Finding the target is only half the task.</h2>
-  </div>
-  <div>
-    <p>GUI agents repeatedly turn an instruction into a location on screen. Extra reasoning or zooming can improve localization while adding enough delay to miss an action window. A control can disappear or move before the agent responds.</p>
-    <p>ScreenSpot-Efficiency tests routine and time-sensitive grounding. <strong>H-GATE</strong> scores correctness together with latency relative to the time experts take on the same task.</p>
   </div>
 </section>
-<section class="shell home-modules" aria-labelledby="explore-title">
-  <h2 id="explore-title">Explore the benchmark</h2>
-  <div class="module-grid">
-    <a class="module" href="benchmark/"><i class="module-symbol taxonomy-icon" aria-hidden="true"></i><h3>Benchmark statistics</h3><p>Task taxonomy, applications, platforms, and languages.</p></a>
-    <a class="module emphasis" href="leaderboard/"><i class="module-symbol ranking-icon" aria-hidden="true"></i><h3>Leaderboard</h3><p>Compare H-GATE, accuracy, and latency across seven GPU types.</p></a>
-    <a class="module" href="analysis/"><i class="module-symbol analysis-icon" aria-hidden="true"></i><h3>Analysis</h3><p>See where accuracy, timing, and inference settings change the results.</p></a>
-    <a class="module" href="samples/"><i class="module-symbol samples-icon" aria-hidden="true"></i><h3>Samples</h3><p>Play representative recordings and inspect their valid action windows.</p></a>
-  </div>
-</section>
-<section class="shell authors" aria-labelledby="paper-title">
-  <h2 id="paper-title">Time to Ground: Can GUI Grounding Match Human Efficiency?</h2>
-  <p>Chenhao Dang, Jiahe Song, Tonghan Wang, Xiaoce Wang, Li Meng, Chuang Wang, Hengrui Kang, Zhutao Lv, Junyan Ye, Conghui He, and Weijia Li</p>
-  <ul class="institution-list" aria-label="Featured institutions">
-    <li><img src="assets/logos/opendatalab.png" alt="OpenDataLab" width="151" height="29"></li>
-    <li><img src="assets/logos/sjtu.png" alt="" width="37" height="37"> Shanghai Jiao Tong University</li>
-    <li><img src="assets/logos/tsinghua.png" alt="" width="37" height="37"> Tsinghua University</li>
-  </ul>
-</section>'''
+<div class="paper-intro shell">
+  <section class="intro-row grid" aria-labelledby="motivation">
+    <h2 id="motivation">Motivation</h2>
+    <div class="intro-prose">
+      <p class="lead">GUI tasks require repeated visual grounding, whose efficiency is key to completion time. Efficiency relative to humans therefore matters for agents’ practical value and adoption.</p>
+      <p>High-performing agents often pursue accuracy through extended reasoning, zooming, and cropping at substantial latency costs, yet this trade-off lacks systematic human-referenced evaluation.</p>
+    </div>
+  </section>
+  <section class="intro-row grid" aria-labelledby="benchmark-summary">
+    <h2 id="benchmark-summary">Benchmark</h2>
+    <div class="intro-prose">
+      <p class="lead">ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks from real screen recordings, spanning 36 scenario types across diverse devices.</p>
+      <p>Its tasks cover routine grounding for fast localization in common operations and time-sensitive grounding for timely responses to interface changes and other participants’ actions. Every task is annotated with the mean completion time of 11 human experts.</p>
+      <dl class="headline-numbers">{numbers}</dl>
+      <div class="sample-pair">{sample_pair}</div>
+    </div>
+  </section>
+  <section class="intro-row grid" aria-labelledby="metric">
+    <h2 id="metric">Metric</h2>
+    <div class="intro-prose">
+      <p class="lead">Human-referenced Grounding Accuracy–Time Efficiency (H-GATE) jointly scores correctness and latency against per-task human references and averages over the full task set, including failures.</p>
+      <p>On its 0–100 scale, 66.67 corresponds to completing every task correctly in its annotated time, and 33.33 is the point where credit for correct completions offsets failed-attempt time penalties.</p>
+      <div class="equations">
+        <math display="block">
+          <msub><mi mathvariant="normal">u</mi><mi mathvariant="normal">i</mi></msub><mo>=</mo><msub><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi></msub><mo>+</mo><msub><mi mathvariant="normal">B</mi><mi mathvariant="normal">i</mi></msub>
+          <mo>=</mo><msub><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi></msub><mo>+</mo><mfrac>
+            <mrow><msub><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi></msub><msub><mi mathvariant="normal">h</mi><mi mathvariant="normal">i</mi></msub><mo>−</mo><msub><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi></msub></mrow>
+            <mrow><msub><mi mathvariant="normal">h</mi><mi mathvariant="normal">i</mi></msub><mo>+</mo><msub><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi></msub></mrow>
+          </mfrac>
+        </math>
+        <math display="block">
+          <mtext>H-GATE</mtext><mo>=</mo><mfrac><mn>100</mn><mrow><mn>3</mn><mi mathvariant="normal">N</mi></mrow></mfrac>
+          <munderover>
+            <mo>∑</mo>
+            <mrow><mspace height="3px"/><mi mathvariant="normal">i</mi><mo>=</mo><mn>1</mn></mrow>
+            <mrow><mi mathvariant="normal">N</mi><mspace depth="3px"/></mrow>
+          </munderover>
+          <mo>(</mo><msub><mi mathvariant="normal">u</mi><mi mathvariant="normal">i</mi></msub><mo>+</mo><mn>1</mn><mo>)</mo>
+        </math>
+      </div>
+      <p class="equation-key"><span><var>c</var><sub>i</sub> correctness ·</span> <span><var>t</var><sub>i</sub> model latency ·</span> <span><var>h</var><sub>i</sub> expert reference time ·</span> <span><var>N</var> tasks</span></p>
+    </div>
+  </section>
+</div>
+<nav class="module-index shell" aria-label="Benchmark sections">
+  {module_index}
+</nav>'''
 
 
 def intro(section, title, description):
@@ -277,40 +384,44 @@ def page(route, title, description, content):
     current_page = ' aria-current="page"'
     links = ''.join(
         f'<a href="{root}{slug}/"{current_page if slug == route else ""}>{label}</a>'
-        for slug, label in NAV
+        for slug, label, _ in NAV
     )
     script = {
         '': 'home.js', 'benchmark': 'benchmark.js', 'leaderboard': 'leaderboard.js', 'samples': 'samples.js',
     }.get(route)
-    asset_version = '?v=paper'
+    asset_version = '?v=redesign-v2'
     javascript = f'  <script type="module" src="{root}assets/{script}{asset_version}"></script>\n' if script else ''
     full_title = f'{title} · {NAME}' if route else f'Time to Ground · {NAME}'
-    footer_paper = f'<a href="{escape(PAPER_URL, quote=True)}">Paper</a>' if PAPER_URL else ''
+    preload = (
+        f'  <link rel="preload" href="{root}assets/fonts/mona-sans.woff2" '
+        'as="font" type="font/woff2" crossorigin>\n'
+    ) if not route else ''
+    logos = ''.join(f'<img src="{root}assets/logos/{key}.png" alt="{name}">' for key, name in INSTITUTIONS)
+    contacts = ''.join(f'<a href="mailto:{email}">{email}</a>' for email in CONTACTS)
     return f'''<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{description}">
-  <meta name="theme-color" content="#f6f8fa">
+  <meta name="theme-color" content="#ffffff">
   <title>{full_title}</title>
-  <link rel="icon" href="{root}assets/favicon.png" type="image/png">
-  <link rel="stylesheet" href="{root}assets/site.css{asset_version}">
+  <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
+{preload}  <link rel="stylesheet" href="{root}assets/site.css{asset_version}">
 {javascript}</head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
 <header class="site-header">
   <div class="shell header-inner">
-    <a class="wordmark" href="{root}" aria-label="ScreenSpot-Efficiency home"><span class="brand-mark" aria-hidden="true"><i></i></span>{NAME}</a>
+    <a class="wordmark" href="{root}" aria-label="ScreenSpot-Efficiency home">{NAME}</a>
     <nav class="main-nav" aria-label="Main navigation">{links}</nav>
-    <a class="repo-link" href="{REPO}" aria-label="GitHub website repository">GitHub</a>
   </div>
 </header>
-<main id="main">{content}</main>
+<main id="main" tabindex="-1">{content}</main>
 <footer class="site-footer">
   <div class="shell footer-inner">
-    <div><a class="wordmark" href="{root}"><span class="brand-mark" aria-hidden="true"><i></i></span>{NAME}</a><p>A human-referenced GUI grounding benchmark</p></div>
-    <div class="footer-links">{footer_paper}<a href="{REPO}">GitHub</a></div>
+    <div class="footer-institutions">{logos}</div>
+    <div class="footer-links"><a href="{REPO}" aria-label="GitHub website repository">GitHub</a>{contacts}</div>
   </div>
 </footer>
 </body>

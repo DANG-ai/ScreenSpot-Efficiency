@@ -7,9 +7,11 @@ import math
 import random
 import re
 import subprocess
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
+from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -133,7 +135,8 @@ def mosaic_tiles(dataset):
             yield row, column, sample, record, in_center
 
 
-MOSAIC_SIZE = (1200, 750)
+MOSAIC_SIZE = (1920, 1200)
+NARROW_SIZE = (1200, 750)
 MOSAIC_FPS = 24
 PLAYBACK_SPEED = 2.0
 # Begin near a visible change in the four clips that headline the mosaic.
@@ -141,9 +144,9 @@ CLOSE_UP_STARTS = {283: 0, 8651: .85, 5461: 2.85, 4776: 0}
 ZOOM_START = 1.25
 ZOOM_END = 6.1
 MOSAIC_END = 8.1
-TITLE_START = 8.85
-TITLE_END = 11.35
-LOOP_END = 12.05
+TITLE_START = 8.6
+TITLE_END = 11.6
+LOOP_END = 12.1
 
 
 def tile_layout(second):
@@ -178,14 +181,14 @@ def decode_tile(dataset, staging, sample, record, size, first_frame):
     wanted_length = min(wanted_length, clip_duration - start)
     tile_path = staging / (
         f'{sample:04}-{width}-{height}-{start:.3f}-{wanted_length:.3f}'
-        f'-{PLAYBACK_SPEED:g}x-{MOSAIC_FPS}fps.rgb'
+        f'-{PLAYBACK_SPEED:g}x-{MOSAIC_FPS}fps-neutral.rgb'
     )
     frame_bytes = width * height * 3
     if not tile_path.exists() or tile_path.stat().st_size < frame_bytes:
         video_filter = (
             f'setpts=PTS/{PLAYBACK_SPEED},fps={MOSAIC_FPS},'
             f'scale={width}:{height}:force_original_aspect_ratio=decrease:force_divisible_by=2,'
-            f'pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:0x243849,setsar=1'
+            f'pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:0x0a0a0a,setsar=1'
         )
         subprocess.run([
             'ffmpeg', '-y', '-v', 'error', '-threads', '2', '-filter_threads', '1',
@@ -216,14 +219,14 @@ def prepare_tiles(dataset, staging, layouts):
         for row, col, sample, record, central in cells:
             position = row, col
             close_up = all(midpoint - 1 <= coordinate <= midpoint for coordinate in position)
-            size = (640, 400) if close_up else (224, 140) if central else (96, 60)
+            size = (960, 600) if close_up else (320, 200) if central else (96, 60)
             activation = first_seen[position]
             jobs[position] = (activation, pool.submit(decode_tile, dataset, staging, sample, record, size, activation))
         return {position: (activation, job.result()) for position, (activation, job) in jobs.items()}
 
 
 def render_mosaic(layout, clips, frame_index):
-    output = Image.new('RGB', MOSAIC_SIZE, '#132a38')
+    output = Image.new('RGB', MOSAIC_SIZE, '#0A0A0A')
     for position, origin, size in layout:
         activation, frames = clips[position]
         source = frames[(frame_index - activation) % len(frames)]
@@ -232,55 +235,66 @@ def render_mosaic(layout, clips, frame_index):
     return output
 
 
-def end_card(mosaic_image, font_dir):
-    width, height = 960, 600
-    field = mosaic_image.resize((width, height), Image.Resampling.LANCZOS)
-    field = Image.blend(field, Image.new('RGB', (width, height), '#ecf2f2'), .90)
+def end_card(mosaic_image):
+    width, height = mosaic_image.size
+    field = Image.blend(Image.new('RGB', mosaic_image.size, '#FFFFFF'), mosaic_image, .08)
     draw = ImageDraw.Draw(field)
-    display = ImageFont.truetype(str(font_dir / 'Georgia.ttf'), 62)
-    label = ImageFont.truetype(str(font_dir / 'Arial.ttf'), 22)
-    small = ImageFont.truetype(str(font_dir / 'Arial Bold.ttf'), 18)
-    ink = '#14263b'
-    draw.rounded_rectangle((36, 36, width - 36, height - 36), 18, outline='#b9cbca', width=1)
-    draw.line((83, 132, width - 83, 132), fill='#99b4ad', width=2)
-    draw.text((83, 100), 'TIME TO GROUND', font=small, fill='#125b52')
-    draw.text((83, 193), 'ScreenSpot-Efficiency', font=display, fill=ink)
-    draw.text((85, 289), 'Human-referenced evaluation of GUI grounding', font=label, fill='#42576a')
-    draw.line((83, 382, width - 83, 382), fill='#99b4ad', width=1)
-    logos = [
-        ('opendatalab', (83, 417), (196, 45), None),
-        ('sjtu', (338, 416), (56, 56), ('Shanghai Jiao Tong', 'University')),
-        ('tsinghua', (646, 416), (56, 56), ('Tsinghua', 'University')),
-    ]
-    for name, xy, size, lines in logos:
-        logo = Image.open(ASSETS / f'logos/{name}.png').convert('RGBA')
-        logo = logo.crop(logo.getbbox())
-        logo.thumbnail(size, Image.Resampling.LANCZOS)
-        field.paste(logo, xy, logo)
-        if lines:
-            draw.multiline_text((xy[0] + 67, xy[1] + 4), '\n'.join(lines), font=small, fill=ink, spacing=4)
+    font_source = TTFont(ASSETS / 'fonts/mona-sans.woff2')
+    font_source.flavor = None
+    font_data = BytesIO()
+    font_source.save(font_data)
+    font_bytes = font_data.getvalue()
+
+    def typeset(text, baseline, ink, scale, weight, stretch):
+        axes = {'wght': weight, 'wdth': stretch, 'opsz': 16}
+        values = [axes.get(axis.axisTag, axis.defaultValue) for axis in font_source['fvar'].axes]
+        font = ImageFont.truetype(BytesIO(font_bytes), 100)
+        font.set_variation_by_axes(values)
+        _, top, _, bottom = font.getbbox(text)
+        font = ImageFont.truetype(BytesIO(font_bytes), round(100 * height * scale / (bottom - top)))
+        font.set_variation_by_axes(values)
+        draw.text((left, round(height * baseline)), text, font=font, fill=ink, anchor='ls')
+
+    left = round(width * .08)
+    typeset('ScreenSpot-Efficiency', .465, '#111111', .09, 640, 88)
+    typeset('Time to Ground: Can GUI Grounding Match Human Efficiency?', .53, '#5C5C5C', .03, 400, 100)
+    draw.line((left, round(height * .59), width - left, round(height * .59)), fill='#111111', width=1)
+    x, y = left, round(height * .625)
+    logo_height = round(height * .057)
+    for name in ('opendatalab', 'sjtu', 'tsinghua'):
+        with Image.open(ASSETS / f'logos/{name}.png') as original:
+            logo = original.convert('RGBA')
+        logo = logo.crop(logo.getchannel('A').getbbox())
+        logo = logo.resize((round(logo.width * logo_height / logo.height), logo_height), Image.Resampling.LANCZOS)
+        field.paste(logo, (x, y), logo)
+        x += logo.width + round(width * .028)
     return field
 
 
-def generate_animation(dataset, staging, font_dir):
+def generate_animation(dataset, staging):
     active_frames = math.ceil(TITLE_START * MOSAIC_FPS)
     layouts = [tile_layout(index / MOSAIC_FPS) for index in range(active_frames)]
     clips = prepare_tiles(dataset, staging, layouts)
     opening = render_mosaic(layouts[0], clips, 0)
     overview = render_mosaic(layouts[-1], clips, len(layouts) - 1)
-    title = end_card(overview, font_dir).resize(MOSAIC_SIZE, Image.Resampling.LANCZOS)
+    title = end_card(overview)
     stem = f'intro-motion-{PLAYBACK_SPEED:g}x'
     opening.save(MEDIA / f'{stem}-cover.webp', 'WEBP', quality=86)
     title.save(MEDIA / f'{stem}-title.webp', 'WEBP', quality=88)
 
     width, height = MOSAIC_SIZE
-    destination = MEDIA / f'{stem}.mp4'
+    def output(suffix, maxrate, scale=None):
+        resize = ['-vf', f'scale={scale[0]}:{scale[1]}:flags=lanczos'] if scale else []
+        return [
+            *resize, '-c:v', 'libx264', '-threads', '4', '-preset', 'fast', '-crf', '19',
+            '-maxrate', maxrate, '-bufsize', maxrate, '-pix_fmt', 'yuv420p',
+            '-g', str(2 * MOSAIC_FPS), '-movflags', '+faststart', str(MEDIA / f'{stem}{suffix}.mp4'),
+        ]
+
     command = [
         'ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
         '-s', f'{width}x{height}', '-r', str(MOSAIC_FPS), '-i', 'pipe:0',
-        '-c:v', 'libx264', '-threads', '6', '-preset', 'fast', '-crf', '20',
-        '-maxrate', '4200k', '-bufsize', '5600k', '-pix_fmt', 'yuv420p',
-        '-g', str(2 * MOSAIC_FPS), '-movflags', '+faststart', str(destination),
+        *output('', '5500k'), *output('-narrow', '3300k', NARROW_SIZE),
     ]
     print(f'Compositing {len(clips)} video sources at {MOSAIC_FPS} fps.', flush=True)
     with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
@@ -309,11 +323,10 @@ def main():
     parser.add_argument('dataset', type=Path)
     parser.add_argument('staging', type=Path)
     parser.add_argument('--intro-only', action='store_true', help='Preserve the sample gallery')
-    parser.add_argument('--font-dir', type=Path, default=Path('/System/Library/Fonts/Supplemental'))
     args = parser.parse_args()
     args.staging.mkdir(parents=True, exist_ok=True)
     MEDIA.mkdir(parents=True, exist_ok=True)
-    generate_animation(args.dataset, args.staging, args.font_dir)
+    generate_animation(args.dataset, args.staging)
     print(f'Generated the opening animation with {MOSAIC_SIDE ** 2} unique samples.', flush=True)
     if args.intro_only:
         return
