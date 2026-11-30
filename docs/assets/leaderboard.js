@@ -110,12 +110,17 @@ function resultRow(row, rank, isHuman = false) {
     if (key === 'rank') td.textContent = isHuman ? '—' : rank;
     else if (key === 'model') td.textContent = isHuman ? 'Human experts' : row.model;
     else if (key === 'mode') {
-      td.textContent = row.mode || '—';
-      if (row.setting) td.append(node('small', 'ranking-setting', row.setting));
+      if (row.setting) {
+        const label = node('span', 'ranking-mode-with-setting', row.mode + ' ');
+        label.append(node('small', 'ranking-setting', row.setting));
+        td.append(label);
+      } else td.textContent = row.mode || '—';
     } else if (format) {
       const formatted = display(row[key], format, row);
       const [whole, fraction] = formatted.split('.');
       const decimal = node('span', 'decimal-value');
+      td.setAttribute('aria-label', formatted);
+      decimal.setAttribute('aria-hidden', 'true');
       decimal.append(node('span', '', whole), node('span', '', fraction === undefined ? '' : '.' + fraction));
       if (key === 'hgate') {
         const group = node('span', 'ranking-score');

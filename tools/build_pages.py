@@ -8,7 +8,7 @@ SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
 SITE_URL = 'https://dang-ai.github.io/ScreenSpot-Efficiency/'
-SITE_REVISION = '?v=t04-final'
+SITE_REVISION = '?v=t05-table-copy'
 FILM_REVISION = '?v=t03-endcard'
 BENCHMARK_LEAD = (
     'ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks '
@@ -305,7 +305,17 @@ def leaderboard():
 
 
 def analysis():
-    return '''<section class="page-heading shell">
+    def comparison_row(model, *values):
+        cells = []
+        for value in values:
+            whole, fraction = value.split('.')
+            cells.append(
+                f'<td aria-label="{value}"><span class="decimal-value" aria-hidden="true">'
+                f'<span>{whole}</span><span>.{fraction}</span></span></td>'
+            )
+        return f'<tr><th scope="row">{model}</th>{"".join(cells)}</tr>'
+
+    return f'''<section class="page-heading shell">
   <h1>Analysis</h1>
   <p class="page-subtitle">What ScreenSpot-Efficiency reveals about temporal validity, inference strategies, and the choice of hardware.</p>
 </section>
@@ -357,8 +367,8 @@ def analysis():
         <table class="research-table">
           <thead><tr><th scope="col">Model</th><th scope="col">Acc (%)</th><th scope="col">Mean (s)</th><th scope="col">Acc@Human (%)</th><th scope="col">H-GATE</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Holo2-4B-T</th><td><span class="decimal-value"><span>18</span><span>.0</span></span></td><td><span class="decimal-value"><span>3</span><span>.32</span></span></td><td><span class="decimal-value"><span>16</span><span>.38</span></span></td><td><span class="decimal-value"><span>33</span><span>.5</span></span></td></tr>
-            <tr><th scope="row">OpenCUA-72B</th><td><span class="decimal-value"><span>18</span><span>.2</span></span></td><td><span class="decimal-value"><span>3</span><span>.14</span></span></td><td><span class="decimal-value"><span>2</span><span>.45</span></span></td><td><span class="decimal-value"><span>23</span><span>.3</span></span></td></tr>
+            {comparison_row('Holo2-4B-T', '18.0', '3.32', '16.38', '33.5')}
+            {comparison_row('OpenCUA-72B', '18.2', '3.14', '2.45', '23.3')}
           </tbody>
         </table>
       </div>
