@@ -1,5 +1,4 @@
 import {byId, data, errorMessage, integer, node, selectOptions} from './site.js';
-import {mountRuler} from './ruler.js?v=2';
 import {line, svg} from './svg.js?v=2';
 
 const columns = [
@@ -24,18 +23,13 @@ const pageSize = byId('page-size');
 const previous = byId('previous');
 const next = byId('next');
 const download = byId('export');
-const chart = byId('gap-chart');
 const head = byId('board-head');
 const body = byId('board-body');
-const tableScroll = body.closest('.ranking-table-scroll');
 let source, human, filtered, filteredColumns;
-let stopRuler;
 let headerGPU;
-let selectedRow;
 let csvURL;
 let sortHeaders = new Map();
 const gpuControls = new Map();
-let rowElements = new Map();
 
 function display(value, format, row) {
   if (value == null) return '—';
@@ -85,7 +79,7 @@ function renderHeaders() {
       state.direction = state.key === key ? (state.direction === 'desc' ? 'asc' : 'desc') : sort;
       state.key = key;
       state.page = 1;
-      render({updateRuler: false});
+      render();
     });
     th.append(button);
     sortHeaders.set(key, th);
@@ -104,7 +98,6 @@ function scoreBar(score) {
 
 function resultRow(row, rank, isHuman = false) {
   const tr = node('tr', isHuman ? 'human-reference' : '');
-  tr.classList.toggle('ruler-linked', row === selectedRow);
   for (const {key, format} of filteredColumns) {
     const td = node('td', format ? 'numeric' : 'column-' + key);
     if (key === 'rank') td.textContent = isHuman ? '—' : rank;
@@ -130,7 +123,6 @@ function resultRow(row, rank, isHuman = false) {
     } else td.textContent = row[key] || '—';
     tr.append(td);
   }
-  rowElements.set(row, tr);
   return tr;
 }
 
@@ -143,7 +135,6 @@ function renderTable() {
   const pages = Math.max(1, Math.ceil(filtered.length / size));
   state.page = Math.min(pages, state.page);
   const start = (state.page - 1) * size;
-  rowElements = new Map();
   const rows = filtered.slice(start, start + size).map((row, index) => resultRow(row, index + start + 1));
   if (!rows.length) {
     const row = node('tr');
@@ -162,19 +153,7 @@ function renderTable() {
   next.disabled = state.page >= pages;
 }
 
-function highlight(row) {
-  rowElements.get(selectedRow)?.classList.remove('ruler-linked');
-  selectedRow = row && !row.mode ? human : row;
-  const index = filtered.indexOf(selectedRow);
-  if (index >= 0 && !rowElements.has(selectedRow)) {
-    state.page = Math.floor(index / rowsPerPage()) + 1;
-    tableScroll.scrollTop = 0;
-    renderTable();
-  }
-  rowElements.get(selectedRow)?.classList.add('ruler-linked');
-}
-
-function render({updateRuler = true} = {}) {
+function render() {
   filtered = selectRows();
   for (const select of [family,mode]) {
     select.nextElementSibling.textContent = select.selectedOptions[0].textContent;
@@ -192,15 +171,6 @@ function render({updateRuler = true} = {}) {
   if (filtered.length) download.href = '#board-summary';
   else download.removeAttribute('href');
   renderTable();
-  if (!updateRuler) return;
-  const configurations = filtered.length === 1 ? ' model configuration' : ' model configurations';
-  byId('gap-context').textContent = integer.format(filtered.length) + configurations + (state.gpu ? ' on ' + state.gpu : ' across all GPUs');
-  const best = filtered.reduce((top, row) => Math.max(top, row.hgate), 0);
-  byId('gap-plot').setAttribute('aria-label', filtered.length
-    ? 'The leading filtered model reaches ' + best.toFixed(1) + ' H-GATE compared with ' + human.hgate.toFixed(1) + ' for human experts.'
-    : 'The human reference is ' + human.hgate.toFixed(1) + ' H-GATE. No models match the selected filters.');
-  stopRuler?.();
-  stopRuler = mountRuler(chart, filtered, human, highlight);
 }
 
 function reset() {

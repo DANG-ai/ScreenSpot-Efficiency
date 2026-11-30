@@ -8,7 +8,7 @@ SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
 SITE_URL = 'https://dang-ai.github.io/ScreenSpot-Efficiency/'
-SITE_REVISION = '?v=t06-home'
+SITE_REVISION = '?v=t06-pages'
 FILM_REVISION = '?v=t06-wide'
 BENCHMARK_LEAD = (
     'ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks '
@@ -207,13 +207,19 @@ def benchmark():
   <p class="page-subtitle">9,160 grounding tasks from real screen recordings, spanning 36 scenario types across everyday activities.</p>
 </section>
 <section class="shell benchmark-page">
-  <figure class="taxonomy-figure">
-    <div class="taxonomy-chart" id="taxonomy-chart">
-      <svg id="taxonomy-plot" width="100%" height="144" role="img"></svg>
-      <div id="taxonomy-targets" class="taxonomy-targets" role="group" aria-label="Task taxonomy. Use arrow keys to move between segments."></div>
-    </div>
-    <figcaption id="taxonomy-caption" aria-live="polite"></figcaption>
+  <figure class="paper-figure benchmark-stats">
+    <img src="../assets/figures/benchmark_stats.svg" width="588" height="638"
+         alt="A sunburst shows 9,160 tasks divided into two grounding modes, seven categories, and 36 scenario types. The legend gives the mode and category totals.">
+    <figcaption>Task distribution in ScreenSpot-Efficiency. From inner to outer, the rings represent two grounding modes, seven task categories, and 36 scenario types.</figcaption>
   </figure>
+  <section class="benchmark-construction" aria-labelledby="construction-title">
+    <h2 id="construction-title">Construction</h2>
+    <figure class="paper-figure">
+      <img src="../assets/figures/human_annotation.webp" width="2320" height="998" loading="lazy"
+           alt="Five panels illustrate scenario design, screen recording, spatiotemporal annotation, peer review, and revision supported by AI checks.">
+      <figcaption><strong>Construction and annotation of ScreenSpot-Efficiency</strong>. (A–C) We design scenarios, collect screen recordings, and annotate instructions, spatial targets, and valid time intervals. (D–E) Peer review and revision, supported by AI checks, produce a final set of 9,160 tasks, each verified by human reviewers.</figcaption>
+    </figure>
+  </section>
   <section class="benchmark-taxonomy" aria-labelledby="taxonomy-title">
     <h2 id="taxonomy-title">Scenario taxonomy</h2>
     <table class="taxonomy-table">
@@ -234,17 +240,6 @@ def leaderboard():
   <p class="page-subtitle">Ranked by H-GATE. Latency depends on hardware, so compare configurations within one GPU.</p>
 </section>
 <section class="shell results-board" aria-label="ScreenSpot-Efficiency results">
-  <div class="gap-ruler ruler-light grid">
-    <div class="ruler-caption">
-      <h2>H-GATE on ScreenSpot-Efficiency</h2>
-      <p id="gap-context"></p>
-    </div>
-    <div class="ruler-chart" id="gap-chart">
-      <svg width="100%" role="img" id="gap-plot"></svg>
-      <div class="ruler-targets" role="group" aria-label="H-GATE scores. Use arrow keys to move between scores."></div>
-      <output class="ruler-detail" aria-hidden="true" hidden></output>
-    </div>
-  </div>
   <form id="board-filters" class="ranking-filters">
     <div id="gpu-switch" class="text-switch" role="group" aria-label="GPU"></div>
     <div class="ranking-filter-row">
@@ -451,7 +446,7 @@ def page(route, title, content):
   <meta property="og:description" content="{BENCHMARK_LEAD}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{page_url}">
-  <meta property="og:image" content="{SITE_URL}assets/social-preview.png">
+  <meta property="og:image" content="{SITE_URL}assets/social-preview.png{FILM_REVISION}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
