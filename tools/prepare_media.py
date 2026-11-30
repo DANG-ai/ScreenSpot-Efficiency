@@ -135,7 +135,7 @@ def mosaic_tiles(dataset):
 
 MOSAIC_SIZE = (1200, 750)
 MOSAIC_FPS = 24
-PLAYBACK_SPEED = 1.2
+PLAYBACK_SPEED = 2.0
 # Begin near a visible change in the four clips that headline the mosaic.
 CLOSE_UP_STARTS = {283: 0, 8651: .85, 5461: 2.85, 4776: 0}
 ZOOM_START = 1.25
@@ -176,7 +176,10 @@ def decode_tile(dataset, staging, sample, record, size, first_frame):
     start = max(0, min(valid_start - .25, clip_duration - wanted_length))
     start = CLOSE_UP_STARTS.get(sample, start)
     wanted_length = min(wanted_length, clip_duration - start)
-    tile_path = staging / f'{sample:04}-{width}-{height}-{start:.3f}-{wanted_length:.3f}.rgb'
+    tile_path = staging / (
+        f'{sample:04}-{width}-{height}-{start:.3f}-{wanted_length:.3f}'
+        f'-{PLAYBACK_SPEED:g}x-{MOSAIC_FPS}fps.rgb'
+    )
     frame_bytes = width * height * 3
     if not tile_path.exists() or tile_path.stat().st_size < frame_bytes:
         video_filter = (
@@ -266,11 +269,12 @@ def generate_animation(dataset, staging, font_dir):
     opening = render_mosaic(layouts[0], clips, 0)
     overview = render_mosaic(layouts[-1], clips, len(layouts) - 1)
     title = end_card(overview, font_dir).resize(MOSAIC_SIZE, Image.Resampling.LANCZOS)
-    opening.save(MEDIA / 'intro-motion-cover.webp', 'WEBP', quality=86)
-    title.save(MEDIA / 'intro-motion-title.webp', 'WEBP', quality=88)
+    stem = f'intro-motion-{PLAYBACK_SPEED:g}x'
+    opening.save(MEDIA / f'{stem}-cover.webp', 'WEBP', quality=86)
+    title.save(MEDIA / f'{stem}-title.webp', 'WEBP', quality=88)
 
     width, height = MOSAIC_SIZE
-    destination = MEDIA / 'intro-motion.mp4'
+    destination = MEDIA / f'{stem}.mp4'
     command = [
         'ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
         '-s', f'{width}x{height}', '-r', str(MOSAIC_FPS), '-i', 'pipe:0',

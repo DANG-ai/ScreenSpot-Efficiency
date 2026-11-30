@@ -26,10 +26,10 @@ def home():
   <figure class="intro">
     <div class="intro-art">
       <video id="intro-media" width="1200" height="750" muted playsinline loop preload="none" aria-hidden="true"
-             data-src="assets/media/intro-motion.mp4"></video>
+             data-src="assets/media/intro-motion-2x.mp4"></video>
       <picture id="intro-poster">
-        <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-title.webp">
-        <img width="1200" height="750" src="assets/media/intro-motion-cover.webp" fetchpriority="high"
+        <source media="(prefers-reduced-motion: reduce)" srcset="assets/media/intro-motion-2x-title.webp">
+        <img width="1200" height="750" src="assets/media/intro-motion-2x-cover.webp" fetchpriority="high"
              alt="Four benchmark interfaces widen into a mosaic of 576 task recordings. The final card credits OpenDataLab, Shanghai Jiao Tong University and Tsinghua University.">
       </picture>
       <button class="intro-toggle" id="intro-toggle" type="button" aria-controls="intro-media" aria-label="Play sample mosaic" hidden>Play</button>
