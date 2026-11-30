@@ -7,7 +7,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
-SITE_REVISION = '?v=t03-leaderboard'
+SITE_REVISION = '?v=t03-benchmark'
 FILM_REVISION = '?v=t02-endcard'
 PROJECT_RESOURCES = {
     'Paper': ('arxiv', None),
@@ -219,7 +219,7 @@ def home():
 
 def benchmark():
     return '''<section class="page-heading shell">
-  <h1>Benchmark statistics</h1>
+  <h1>Benchmark</h1>
   <p class="page-subtitle">9,160 grounding tasks from real screen recordings, spanning 36 scenario types across everyday activities.</p>
 </section>
 <section class="shell benchmark-page">
@@ -233,7 +233,7 @@ def benchmark():
   <section class="benchmark-taxonomy" aria-labelledby="taxonomy-title">
     <h2 id="taxonomy-title">Scenario taxonomy</h2>
     <table class="taxonomy-table">
-      <thead><tr><th scope="col">Scenario</th><th scope="col">Definition</th><th scope="col">Tasks</th></tr></thead>
+      <thead><tr><th scope="col" class="taxonomy-id">ID</th><th scope="col">Scenario</th><th scope="col">Definition</th><th scope="col">Tasks</th></tr></thead>
     </table>
   </section>
   <div class="benchmark-distributions">
@@ -465,7 +465,7 @@ def page(route, title, description, content):
 def main():
     entries = [
         ('', 'Time to Ground', 'ScreenSpot-Efficiency evaluates GUI grounding accuracy and latency against human experts.', home),
-        ('benchmark', 'Benchmark statistics', 'ScreenSpot-Efficiency task taxonomy, domains, languages and platform statistics.', benchmark),
+        ('benchmark', 'Benchmark', 'ScreenSpot-Efficiency task taxonomy, domains, languages and platform statistics.', benchmark),
         ('leaderboard', 'Leaderboard', 'ScreenSpot-Efficiency model results sortable by H-GATE, accuracy and latency across seven GPU types.', leaderboard),
         ('analysis', 'Analysis', 'Research findings on GUI grounding efficiency and comparison to human experts.', analysis),
         ('samples', 'Samples', 'Play representative ScreenSpot-Efficiency recordings and explore their action windows.', samples),

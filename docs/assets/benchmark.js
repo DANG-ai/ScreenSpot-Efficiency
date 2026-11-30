@@ -5,13 +5,14 @@ const chart = byId('taxonomy-chart');
 const plot = byId('taxonomy-plot');
 const targets = byId('taxonomy-targets');
 const caption = byId('taxonomy-caption');
-const tierHeight = 48;
+const tierHeights = [56, 48, 40];
+const tierTops = [0, 56, 104];
 
 function taxonomy(data) {
   const firstTimed = 'E';
   const modes = [
-    {name:'Routine grounding', description:'Locate the target in a common operation.', timed:false},
-    {name:'Time-sensitive grounding', description:'Locate the target and respond within its valid action window.', timed:true},
+    {name:'Routine grounding', short:'Routine', description:'Locate the target in a common operation.', timed:false},
+    {name:'Time-sensitive grounding', short:'Time-sensitive', description:'Locate the target and respond within its valid action window.', timed:true},
   ];
   const tiers = [[], [], []];
   let offset = 0;
@@ -30,11 +31,20 @@ function taxonomy(data) {
   return {tiers, total:offset};
 }
 
+function swatch(timed) {
+  const key = svg('svg', {width:12,height:12,viewBox:'0 0 12 12',class:'taxonomy-swatch','aria-hidden':'true'});
+  key.append(svg('rect',{x:.5,y:.5,width:11,height:11,class:timed?'swatch-timed':'swatch-routine'}));
+  return key;
+}
+
 function showTaxonomy(result) {
   const {tiers, total} = taxonomy(result);
   const segments = tiers.flatMap((tier, level) => tier.map((item) => ({...item, level})));
   const [routine, timed] = tiers[0];
-  const summary = [routine, timed].map(({name,tasks}) => name + ' ' + integer.format(tasks) + ' tasks').join(' · ');
+  const summaries = [routine, timed].map(({name,tasks}) =>
+    name + ' ' + integer.format(tasks) + ' tasks · ' + (tasks / total * 100).toFixed(2) + '%');
+  const summary = summaries.join('. ');
+  caption.style.setProperty('--routine-share', routine.tasks / total * 100 + '%');
   plot.setAttribute('aria-label', summary + '. Widths show task counts for modes, categories and scenarios.');
   let hovered;
   let focused;
@@ -48,11 +58,14 @@ function showTaxonomy(result) {
 
   const marks = segments.map((segment) => {
     const g = svg('g', {class:'taxonomy-mark' + (segment.timed ? ' taxonomy-timed' : '')});
-    const rect = svg('rect', {y:segment.level * tierHeight + 1,height:tierHeight - 2,class:'taxonomy-segment'});
-    const label = svg('text', {y:(segment.level + .5) * tierHeight + 5,'text-anchor':'middle'}, segment.level === 2 ? segment.id : segment.name);
-    g.append(rect,label);
+    const top = tierTops[segment.level];
+    const height = tierHeights[segment.level];
+    const rect = svg('rect', {y:top + 1.5,height:height - 3,class:'taxonomy-segment'});
+    const backing = svg('rect', {class:'taxonomy-label-paper'});
+    const label = svg('text', {y:top + height / 2 + 4,'text-anchor':'middle'});
+    g.append(rect,backing,label);
     plot.append(g);
-    return {g,rect,label};
+    return {g,rect,backing,label};
   });
 
   function highlight() {
@@ -60,8 +73,13 @@ function showTaxonomy(result) {
     const selected = segments[active];
     marks.forEach(({g}, index) => g.classList.toggle('is-muted', Boolean(selected) && index !== active));
     caption.replaceChildren();
+    caption.classList.toggle('taxonomy-overview', !selected);
     if (!selected) {
-      caption.textContent = summary;
+      caption.append(...summaries.map((text,index)=>{
+        const item = node('span','taxonomy-mode-summary');
+        item.append(swatch(index===1),node('span','',text));
+        return item;
+      }));
       return;
     }
     caption.append(node('strong','',selected.name),node('span','',selected.description),
@@ -102,17 +120,38 @@ function showTaxonomy(result) {
 
   function layout() {
     const width = chart.clientWidth;
-    segments.forEach(({offset,tasks,level},index)=>{
+    segments.forEach(({offset,tasks,level,name,id,short,timed},index)=>{
       const left = offset / total * width;
       const span = tasks / total * width;
-      const {label,rect} = marks[index];
-      rect.setAttribute('x',left + .5);
-      rect.setAttribute('width',Math.max(.5,span - 1));
-      label.setAttribute('x',left + span / 2);
-      label.style.visibility = span >= label.getComputedTextLength() + 12 ? 'visible' : 'hidden';
-      Object.assign(buttons[index].style,{left:left+'px',top:level*tierHeight+'px',width:span+'px',height:tierHeight+'px'});
+      const {label,rect,backing} = marks[index];
+      const gap = Math.min(2,span*.5);
+      const stroke = timed ? Math.min(1,(span-gap)/2) : 0;
+      const widthInside = span-gap-stroke;
+      rect.setAttribute('x',left+(gap+stroke)/2);
+      rect.setAttribute('width',widthInside);
+      rect.setAttribute('stroke-width',stroke);
+      label.setAttribute('x',left+span/2);
+      label.textContent = name;
+      const padding = timed ? 16 : 8;
+      if (label.getComputedTextLength()+padding>widthInside) label.textContent = id || short || '';
+      const labelWidth = label.getComputedTextLength();
+      const visible = Boolean(label.textContent) && (labelWidth+padding<=widthInside || id==='G');
+      if (id==='G' && labelWidth+padding>widthInside) {
+        label.setAttribute('x',width-labelWidth/2-8);
+      }
+      label.style.visibility = visible?'visible':'hidden';
+      backing.style.visibility = timed&&visible?'visible':'hidden';
+      if (timed&&visible) {
+        const bounds = label.getBBox();
+        backing.setAttribute('x',bounds.x-8);
+        backing.setAttribute('y',bounds.y-3);
+        backing.setAttribute('width',bounds.width+16);
+        backing.setAttribute('height',bounds.height+6);
+      }
+      Object.assign(buttons[index].style,{left:left+'px',top:tierTops[level]+'px',width:span+'px',height:tierHeights[level]+'px'});
     });
   }
+
   layout();
   document.fonts.ready.then(layout);
   new ResizeObserver(layout).observe(chart);
@@ -120,20 +159,28 @@ function showTaxonomy(result) {
 
 function renderTable({categories,scenarios}) {
   const table = document.querySelector('.taxonomy-table');
+  const maximum = Math.max(...scenarios.map(({tasks}) => tasks));
   for (const category of categories) {
+    const timed = category.id >= 'E';
     const body = node('tbody');
     const heading = node('tr','taxonomy-group');
     const label = node('th');
     label.scope = 'rowgroup';
-    label.colSpan = 3;
-    label.append(node('strong','',category.name),node('span','',integer.format(category.tasks) + ' tasks'));
+    label.colSpan = 4;
+    label.append(swatch(timed),node('strong','',category.name),node('span','taxonomy-group-count',integer.format(category.tasks) + ' tasks'));
     heading.append(label);
     body.append(heading);
     for (const row of scenarios.filter(({id}) => id.startsWith(category.id))) {
       const tr = node('tr');
       const name = node('th','',row.name);
       name.scope = 'row';
-      tr.append(name,node('td','',row.description),node('td','taxonomy-count',integer.format(row.tasks)));
+      const count = node('td','taxonomy-count');
+      const countValue = node('span','taxonomy-task-value');
+      const bar = svg('svg',{width:'100%',height:2,'aria-hidden':'true',class:'taxonomy-task-bar'+(timed?' timed':'')});
+      bar.append(line(0,1,row.tasks/maximum*100+'%',1,'taxonomy-task-fill'));
+      countValue.append(bar,node('span','',integer.format(row.tasks)));
+      count.append(countValue);
+      tr.append(node('td','taxonomy-id',row.id),name,node('td','taxonomy-definition',row.description),count);
       body.append(tr);
     }
     table.append(body);

@@ -404,13 +404,19 @@ th[aria-sort="descending"] .order-down { border-top-color: var(--ink); }
 .taxonomy-segment { fill: var(--ink); }
 .taxonomy-stripe { stroke: var(--ink); stroke-width: 1; }
 .taxonomy-mark text { fill: var(--paper); font-size: 12.5px; font-weight: 560; pointer-events: none; }
-.taxonomy-timed .taxonomy-segment { fill: url(#timed-pattern); }
-.taxonomy-timed text { fill: var(--ink); stroke: var(--paper); stroke-width: 4px; paint-order: stroke; }
+.taxonomy-timed .taxonomy-segment { fill: url(#timed-pattern); stroke: var(--ink); }
+.taxonomy-timed text { fill: var(--ink); }
+.taxonomy-label-paper { fill: var(--paper); pointer-events: none; }
 .taxonomy-mark.is-muted { opacity: .2; }
 .taxonomy-targets { position: absolute; inset: 0; pointer-events: none; }
 .taxonomy-targets button { position: absolute; border: 0; padding: 0; background: transparent; pointer-events: auto; }
 .taxonomy-targets button:focus-visible { outline-offset: -2px; outline-color: var(--ink); z-index: 1; }
 #taxonomy-caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; min-height: 48px; padding-top: 16px; color: var(--ink-2); font-size: 13.5px; }
+#taxonomy-caption.taxonomy-overview { display: grid; grid-template-columns: var(--routine-share) minmax(0,1fr); column-gap: 0; }
+.taxonomy-mode-summary { display: inline-flex; align-items: baseline; gap: 8px; padding-right: 8px; }
+.taxonomy-swatch { flex: none; display: inline-block; vertical-align: -1px; }
+.swatch-routine { fill: var(--ink); stroke: var(--ink); }
+.swatch-timed { fill: url(#timed-pattern); stroke: var(--ink); }
 #taxonomy-caption strong { color: var(--ink); }
 .taxonomy-count { white-space: nowrap; text-align: right; }
 #taxonomy-caption .taxonomy-count { margin-left: auto; }
@@ -420,14 +426,20 @@ th[aria-sort="descending"] .order-down { border-top-color: var(--ink); }
 .taxonomy-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14.5px; }
 .taxonomy-table thead th { border-block: 1px solid var(--ink); font-size: 12.5px; font-weight: 560; }
 .taxonomy-table thead th:last-child { text-align: right; }
-.taxonomy-table th, .taxonomy-table td { padding: 12px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.taxonomy-table th, .taxonomy-table td { height: 40px; padding: 7px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .taxonomy-table th:first-child { padding-left: 0; }
 .taxonomy-table td:last-child, .taxonomy-table thead th:last-child { padding-right: 0; }
-.taxonomy-table tbody th[scope="row"] { width: 32%; font-weight: 560; }
-.taxonomy-table tbody td:nth-child(2) { color: var(--ink-2); }
+.taxonomy-table tbody th[scope="row"] { width: 30%; font-weight: 560; }
+.taxonomy-table .taxonomy-definition { color: var(--ink-2); }
+.taxonomy-table .taxonomy-id { width: 56px; padding-left: 0; color: var(--ink-3); }
+.taxonomy-task-value { display: inline-grid; grid-template-columns: clamp(32px, 9vw, 120px) 3em; align-items: center; gap: 8px; }
+.taxonomy-task-bar { display: block; }
+.taxonomy-task-fill { stroke: var(--ink); stroke-width: 2; }
+.taxonomy-task-bar.timed .taxonomy-task-fill { stroke: var(--ink-3); }
 .taxonomy-group th { border-top: 1px solid var(--ink); background: var(--paper); }
+.taxonomy-group .taxonomy-swatch { margin-right: 8px; }
 .taxonomy-group strong { font-size: 17px; font-weight: 560; }
-.taxonomy-group span { margin-left: 16px; color: var(--ink-2); font-size: 13.5px; white-space: nowrap; }
+.taxonomy-group-count { margin-left: 16px; color: var(--ink-2); font-size: 13.5px; white-space: nowrap; }
 .benchmark-distributions { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; }
 .benchmark-distributions section { padding-top: 24px; border-top: 1px solid var(--ink); }
 .benchmark-distributions h2 { font-size: 26px; }
@@ -441,10 +453,11 @@ th[aria-sort="descending"] .order-down { border-top-color: var(--ink); }
 @media (max-width: 767px) {
   .benchmark-taxonomy, .benchmark-distributions { margin-top: 56px; }
   .benchmark-taxonomy h2 { font-size: 34px; margin-bottom: 16px; }
-  .taxonomy-table th, .taxonomy-table td { padding: 10px 8px; }
+  .taxonomy-table th, .taxonomy-table td { padding: 7px 6px; }
+  .taxonomy-task-value { gap: 4px; grid-template-columns: 28px 2.6em; }
   .taxonomy-table tbody th[scope="row"] { width: 33%; overflow-wrap: anywhere; }
   .taxonomy-group strong { font-size: 15.5px; }
-  .taxonomy-group span { margin-left: 8px; }
+  .taxonomy-group-count { margin-left: 8px; }
   .benchmark-distributions { grid-template-columns: 1fr; gap: 40px; }
   #taxonomy-caption { min-height: 84px; }
 }
