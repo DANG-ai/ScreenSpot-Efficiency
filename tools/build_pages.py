@@ -8,7 +8,7 @@ SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
 SITE_URL = 'https://dang-ai.github.io/ScreenSpot-Efficiency/'
-SITE_REVISION = '?v=t06-pages'
+SITE_REVISION = '?v=t06-round6'
 FILM_REVISION = '?v=t06-wide'
 BENCHMARK_LEAD = (
     'ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks '
@@ -122,7 +122,7 @@ def home():
     numbers = ''.join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for value, label in stats)
     module_index = '\n    '.join(
         f'<a class="explore-link" href="{slug}/">'
-        f'<img src="assets/previews/{slug}.webp" width="800" height="500" loading="lazy" alt="">'
+        f'<img src="assets/previews/{slug}.webp{SITE_REVISION}" width="800" height="500" loading="lazy" alt="">'
         f'<span class="explore-name">{name}</span><span class="explore-description">{description}</span></a>'
         for slug, name, description in NAV
     )

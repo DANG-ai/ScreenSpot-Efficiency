@@ -10,7 +10,7 @@
 
 - Layout — 1,160 px content column, 780 px reading column and 40 px outer margins, reduced to 20 px on mobile. Section gap 88 px or 56 px on mobile.
 - Type — Self-hosted Mona Sans at 100% width. Titles 36/26 px, section headings 26/22 px, figure headings 18 px, text 16.5/16 px, captions 14 px, and table text 14.5 px. Proportional figures and aligned decimal points.
-- Color — Paper `#FFFFFF`, ink `#002060`, secondary ink `#4D5D77`, muted ink `#6B757E`, accent `#395A75`, human reference `#C00000`, rule `#E4E3EC`, wash `#F5F4F8`. Category colors follow Figure 4, with `#EFEAF4` for routine and `#DAF0F8` for time-sensitive grounding.
+- Color — Paper `#FFFFFF`, heading ink `#002060`, body text `#1F2A44`, secondary ink `#4D5D77`, muted ink `#6B757E`, accent `#395A75`, human reference `#C00000`, rule `#E4E3EC`, wash `#F5F4F8`. Category colors follow Figure 4, with `#EFEAF4` for routine and `#DAF0F8` for time-sensitive grounding.
 - Surfaces — 10 px media corners, pill resource buttons, thin rules, and white page backgrounds.
 
 ## Pages
