@@ -7,7 +7,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
-SITE_REVISION = '?v=t02-leaderboard'
+SITE_REVISION = '?v=t02-benchmark'
 FILM_REVISION = '?v=t01-live'
 PROJECT_RESOURCES = {
     'Paper': ('arxiv', None),
@@ -227,31 +227,29 @@ def intro(section, title, description):
 
 
 def benchmark():
-    return intro('Benchmark', 'Benchmark statistics', '9,160 grounding tasks from real screen recordings, spanning 36 scenario types across everyday activities.') + '''
-<section class="shell section-stack">
-  <section class="panel mode-panel" aria-labelledby="mode-label">
-    <div class="section-head"><div><h2 id="mode-label">Two grounding modes</h2><p>Target location and timing are evaluated together when an action window applies.</p></div>
-      <span class="paper-reference">Paper §3</span></div>
-    <div class="mode-bar" aria-label="Routine 56.21 percent, time-sensitive 43.79 percent"><span></span><span></span></div>
-    <div class="mode-columns">
-      <section><div class="mode-title"><span class="chart-key"></span><h3>Routine</h3><strong>5,149 <small>56.21%</small></strong></div><p>Localize a control, region, or ordered series of targets in a common operation. 13 scenario types.</p></section>
-      <section><div class="mode-title"><span class="chart-key warm"></span><h3>Time-sensitive</h3><strong>4,011 <small>43.79%</small></strong></div><p>Respond inside the valid interval as interface events, collaborators, or gameplay change the target. 23 scenario types.</p></section>
+    return '''<section class="page-heading shell">
+  <h1>Benchmark statistics</h1>
+  <p class="page-subtitle">9,160 grounding tasks from real screen recordings, spanning 36 scenario types across everyday activities.</p>
+</section>
+<section class="shell benchmark-page">
+  <figure class="taxonomy-figure">
+    <div class="taxonomy-chart" id="taxonomy-chart">
+      <svg id="taxonomy-plot" width="100%" height="144" role="img"></svg>
+      <div id="taxonomy-targets" class="taxonomy-targets" role="group" aria-label="Task taxonomy. Use arrow keys to move between segments."></div>
     </div>
+    <figcaption id="taxonomy-caption" aria-live="polite"></figcaption>
+  </figure>
+  <section class="benchmark-taxonomy" aria-labelledby="taxonomy-title">
+    <h2 id="taxonomy-title">Scenario taxonomy</h2>
+    <table class="taxonomy-table">
+      <thead><tr><th scope="col">Scenario</th><th scope="col">Definition</th><th scope="col">Tasks</th></tr></thead>
+    </table>
   </section>
-  <div class="panel-grid">
-    <section class="panel" aria-labelledby="category-label"><h2 id="category-label">Task categories</h2><p>Seven categories across routine and time-sensitive grounding.</p><div class="bars" id="category-bars"></div></section>
-    <section class="panel" aria-labelledby="domain-label"><h2 id="domain-label">Application domains</h2><p>The number of tasks in each of the seven application domains.</p><div class="bars" id="domain-bars"></div></section>
-    <section class="panel" aria-labelledby="platform-label"><h2 id="platform-label">Platforms</h2><div class="bars" id="platform-bars"></div></section>
-    <section class="panel" aria-labelledby="language-label"><h2 id="language-label">UI languages</h2><div class="bars" id="language-bars"></div></section>
+  <div class="benchmark-distributions">
+    <section><h2>Application domains</h2><ul id="domain-distribution"></ul></section>
+    <section><h2>Platforms</h2><ul id="platform-distribution"></ul></section>
+    <section><h2>UI languages</h2><ul id="language-distribution"></ul></section>
   </div>
-  <section id="taxonomy" aria-labelledby="taxonomy-title">
-    <div class="section-head"><div><h2 id="taxonomy-title">Scenario taxonomy</h2><p>Explore the 36 scenario definitions and the number of tasks in each.</p></div></div>
-    <div class="filterbar taxonomy-controls">
-      <label>Search scenarios <input id="scenario-search" type="search" placeholder="Search title or definition"></label>
-      <label>Grounding mode <select id="scenario-mode"><option value="">All modes</option><option value="routine">Routine</option><option value="timed">Time-sensitive</option></select></label>
-    </div>
-    <div id="scenario-groups" class="scenario-groups" aria-live="polite"></div>
-  </section>
 </section>'''
 
 
