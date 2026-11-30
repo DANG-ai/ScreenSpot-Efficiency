@@ -253,7 +253,8 @@ def page(route, title, description, content):
     script = {
         '': 'home.js', 'benchmark': 'benchmark.js', 'leaderboard': 'leaderboard.js', 'samples': 'samples.js',
     }.get(route)
-    javascript = f'  <script type="module" src="{root}assets/{script}"></script>\n' if script else ''
+    asset_version = '?v=576' if route == '' else ''
+    javascript = f'  <script type="module" src="{root}assets/{script}{asset_version}"></script>\n' if script else ''
     full_title = f'{title} · {NAME}' if route else f'Time to Ground · {NAME}'
     return f'''<!doctype html>
 <html lang="en">
@@ -264,7 +265,7 @@ def page(route, title, description, content):
   <meta name="theme-color" content="#f6f8fa">
   <title>{full_title}</title>
   <link rel="icon" href="{root}assets/favicon.png" type="image/png">
-  <link rel="stylesheet" href="{root}assets/site.css">
+  <link rel="stylesheet" href="{root}assets/site.css{asset_version}">
 {javascript}</head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
