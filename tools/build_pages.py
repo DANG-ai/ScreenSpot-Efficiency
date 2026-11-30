@@ -7,7 +7,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
-SITE_REVISION = '?v=t01-review1'
+SITE_REVISION = '?v=t02-leaderboard'
 FILM_REVISION = '?v=t01-live'
 PROJECT_RESOURCES = {
     'Paper': ('arxiv', None),
@@ -256,44 +256,53 @@ def benchmark():
 
 
 def leaderboard():
-    return intro('Leaderboard', 'ScreenSpot-Efficiency Leaderboard', 'Compare model results by human-referenced efficiency, accuracy, and response time.') + '''
-<section class="shell board">
-  <div class="human-card">
-    <div><p class="eyebrow"><span class="status-dot"></span> Measured human reference</p><h2>11 expert annotators</h2></div>
-    <dl><div><dt>H-GATE</dt><dd id="human-hgate"></dd></div><div><dt>Accuracy</dt><dd id="human-acc"></dd></div><div><dt>Mean latency</dt><dd id="human-time"></dd></div></dl>
+    return '''<section class="page-heading shell">
+  <h1>ScreenSpot-Efficiency Leaderboard</h1>
+</section>
+<section class="shell results-board" aria-label="ScreenSpot-Efficiency results">
+  <div class="gap-ruler ruler-light grid">
+    <div class="ruler-caption">
+      <h2>H-GATE on ScreenSpot-Efficiency</h2>
+      <p id="gap-context"></p>
+    </div>
+    <div class="ruler-chart" id="gap-chart">
+      <svg width="100%" role="img" id="gap-plot"></svg>
+      <div class="ruler-targets" role="group" aria-label="H-GATE scores. Use arrow keys to move between scores."></div>
+      <output class="ruler-detail" aria-hidden="true" hidden></output>
+    </div>
   </div>
-  <section class="board-frame" aria-label="ScreenSpot-Efficiency model results">
-    <form class="filterbar board-filters" id="board-filters">
-      <label>Search models <input type="search" id="model-search" placeholder="Model name"></label>
-      <label>GPU <select id="gpu"></select></label>
-      <label>Model family <select id="family"></select></label>
-      <label>Inference mode <select id="mode"></select></label>
-    </form>
-    <div class="board-toolbar">
-      <p id="board-summary" aria-live="polite"></p>
-      <div class="board-actions"><button class="button quiet" id="reset" form="board-filters" type="reset">Reset</button>
-      <button class="button quiet" id="export" type="button">Export CSV</button></div>
+  <form id="board-filters" class="ranking-filters">
+    <div id="gpu-switch" class="text-switch" role="group" aria-label="GPU"></div>
+    <div class="ranking-filter-row">
+      <label class="ranking-search"><span class="sr-only">Search models</span><input type="search" id="model-search" placeholder="Search models"></label>
+      <label><span class="sr-only">Model family</span><select id="family"></select></label>
+      <label><span class="sr-only">Inference mode</span><select id="mode"></select></label>
+      <div class="ranking-tools"><p id="board-summary" aria-live="polite"></p>
+        <button class="text-control" id="reset" type="reset" hidden>Reset</button>
+        <a id="export" download="screenspot-efficiency-results.csv">Download CSV</a>
+      </div>
     </div>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable results table">
-      <table class="results"><caption class="sr-only">ScreenSpot-Efficiency results by model, GPU and inference setting</caption>
-        <thead><tr id="board-head"></tr></thead><tbody id="board-body"></tbody>
-      </table>
-    </div>
-    <div class="paging">
-      <label for="page-size">Rows <select id="page-size"><option>15</option><option>30</option><option>50</option></select></label>
-      <div class="paging-controls"><button class="button outline" id="previous" type="button">Previous</button>
-        <span id="page-position" aria-live="polite"></span><button class="button outline" id="next" type="button">Next</button></div>
-    </div>
-  </section>
-  <section class="board-notes" aria-labelledby="board-note-title">
-    <h2 id="board-note-title">How to read the metrics</h2>
-    <dl class="metric-definitions">
+  </form>
+  <div class="ranking-table-scroll" tabindex="0" role="region" aria-label="Scrollable leaderboard">
+    <table class="ranking-table">
+      <caption class="sr-only">ScreenSpot-Efficiency results by model, GPU and inference setting</caption>
+      <thead><tr id="board-head"></tr></thead>
+      <tbody id="board-body"></tbody>
+    </table>
+  </div>
+  <div class="ranking-paging">
+    <label>Rows <select id="page-size"><option>15</option><option>30</option><option>50</option></select></label>
+    <div><button class="text-control" id="previous" type="button">Previous</button>
+      <span id="page-position" aria-live="polite"></span>
+      <button class="text-control" id="next" type="button">Next</button></div>
+  </div>
+  <section class="ranking-definitions" aria-label="Metric definitions">
+    <dl>
       <div><dt>H-GATE</dt><dd>Efficiency on a 0–100 scale. Combines correctness and latency relative to each task’s expert time, including failed attempts.</dd></div>
       <div><dt>Acc / Acc-S</dt><dd>Full spatiotemporal accuracy / accuracy based on spatial localization alone, in percent.</dd></div>
       <div><dt>Acc@Human</dt><dd>Percentage of all tasks completed correctly within their expert reference time.</dd></div>
       <div><dt>Mean / P95</dt><dd>Mean and 95th-percentile grounding latency in seconds over all attempts.</dd></div>
     </dl>
-    <p>Each row is a reported model, GPU, and inference setting. The measured human H-GATE is 66.2. A score of 66.67 corresponds to completing every task correctly in its annotated time. Use the GPU filter to compare timing under the same deployment. See Appendix D, Appendix F and Appendix G for the reported results.</p>
   </section>
 </section>'''
 

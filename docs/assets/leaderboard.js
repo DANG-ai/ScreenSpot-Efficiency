@@ -1,42 +1,52 @@
-import {byId, data, errorMessage, integer, node, second, selectOptions} from './site.js';
+import {byId, data, errorMessage, integer, node, selectOptions} from './site.js';
+import {mountRuler} from './ruler.js?v=2';
+import {line, svg} from './svg.js?v=2';
 
 const columns = [
-  {key: 'rank', label: '#', style: 'rank-cell'},
-  {key: 'model', label: 'Model', style: 'model-cell', sort: 'asc'},
+  {key: 'rank', label: '#'},
+  {key: 'model', label: 'Model', sort: 'asc'},
   {key: 'hgate', label: 'H-GATE', sort: 'desc', format: 'points'},
   {key: 'acc', label: 'Acc', sort: 'desc', format: '%'},
   {key: 'accS', label: 'Acc-S', sort: 'desc', format: '%'},
   {key: 'accHuman', label: 'Acc@Human', sort: 'desc', format: '%'},
   {key: 'time', label: 'Mean (s)', sort: 'asc', format: 's'},
   {key: 'p95', label: 'P95 (s)', sort: 'asc', format: 's'},
-  {key: 'gpu', label: 'GPU', style: 'setting-cell'},
-  {key: 'mode', label: 'Inference mode', style: 'setting-cell'},
+  {key: 'gpu', label: 'GPU'},
+  {key: 'mode', label: 'Inference mode'},
 ];
 
-const state = {key: 'hgate', direction: 'desc', page: 1};
+const initial = {gpu: 'H200', key: 'hgate', direction: 'desc', page: 1};
+const state = {...initial};
 const search = byId('model-search');
-const gpu = byId('gpu');
 const family = byId('family');
 const mode = byId('mode');
 const pageSize = byId('page-size');
 const previous = byId('previous');
 const next = byId('next');
 const download = byId('export');
-const sortHeaders = new Map();
-let source = [];
-let filtered = [];
+const chart = byId('gap-chart');
+const head = byId('board-head');
+const body = byId('board-body');
+const tableScroll = body.closest('.ranking-table-scroll');
+let source, human, filtered, filteredColumns;
+let stopRuler;
+let headerGPU;
+let selectedRow;
+let csvURL;
+let sortHeaders = new Map();
+const gpuControls = new Map();
+let rowElements = new Map();
 
 function display(value, format, row) {
-  if (value === null || value === undefined) return '—';
-  if (format === 's') return Number(value).toFixed(2);
-  const fixed = row.source === 'Appendix F.2' ? 2 : 1;
+  if (value == null) return '—';
+  const fixed = format === 's' || row.source === 'Appendix F.2' ? 2 : 1;
   return Number(value).toFixed(fixed) + (format === '%' ? '%' : '');
 }
 
 function selectRows() {
   const query = search.value.trim().toLowerCase();
   return source.filter((row) =>
-    (!gpu.value || row.gpu === gpu.value) &&
+    (!state.gpu || row.gpu === state.gpu) &&
     (!family.value || row.family === family.value) &&
     (!mode.value || row.mode === mode.value) &&
     [row.model, row.family, row.mode, row.setting].join(' ').toLowerCase().includes(query)
@@ -48,137 +58,179 @@ function selectRows() {
     const comparison = typeof left === 'number'
       ? left - right
       : String(left).localeCompare(right, 'en', {numeric: true, sensitivity: 'base'});
-    const direction = state.direction === 'asc' ? 1 : -1;
-    return direction * comparison || b.hgate - a.hgate || a.model.localeCompare(b.model);
+    return (state.direction === 'asc' ? 1 : -1) * comparison || b.hgate - a.hgate || a.model.localeCompare(b.model);
   });
 }
 
 function renderHeaders() {
-  columns.forEach((column) => {
-    const th = node('th', column.style);
+  if (headerGPU === state.gpu) return;
+  headerGPU = state.gpu;
+  sortHeaders = new Map();
+  filteredColumns = state.gpu ? columns.filter(({key}) => key !== 'gpu') : columns;
+  head.replaceChildren(...filteredColumns.map(({key, label, sort, format}) => {
+    const th = node('th', format ? 'numeric' : 'column-' + key);
     th.scope = 'col';
-    if (column.sort) {
-      const button = node('button', '', column.label);
-      button.type = 'button';
-      const arrows = node('span', 'order-arrows');
-      arrows.setAttribute('aria-hidden', 'true');
-      arrows.append(node('i', 'order-up'), node('i', 'order-down'));
-      button.append(arrows);
-      button.addEventListener('click', () => {
-        state.direction = state.key === column.key
-          ? state.direction === 'desc' ? 'asc' : 'desc'
-          : column.sort;
-        state.key = column.key;
-        state.page = 1;
-        render();
-      });
-      th.append(button);
-      sortHeaders.set(column.key, th);
-    } else {
-      th.textContent = column.label;
+    if (!sort) {
+      th.textContent = label;
+      return th;
     }
-    byId('board-head').append(th);
-  });
+    const button = node('button', '', label);
+    button.type = 'button';
+    const arrows = node('span', 'order-arrows');
+    arrows.setAttribute('aria-hidden', 'true');
+    arrows.append(node('i', 'order-up'), node('i', 'order-down'));
+    button.append(arrows);
+    button.addEventListener('click', () => {
+      state.direction = state.key === key ? (state.direction === 'desc' ? 'asc' : 'desc') : sort;
+      state.key = key;
+      state.page = 1;
+      render({updateRuler: false});
+    });
+    th.append(button);
+    sortHeaders.set(key, th);
+    return th;
+  }));
 }
 
-function resultRow(row, index) {
-  const tr = node('tr');
-  columns.forEach((column) => {
-    const {key, format, style} = column;
-    const td = node('td', style);
-    if (key === 'rank') {
-      td.textContent = index;
-    } else if (key === 'mode') {
-      td.textContent = row.mode;
-      if (row.setting) td.append(node('span', 'mode-pill', row.setting));
+function scoreBar(score) {
+  const bar = svg('svg', {viewBox: '0 0 76 12', width: 76, height: 12, 'aria-hidden': 'true', class: 'table-score'});
+  const position = (value) => 1 + value * .74;
+  bar.append(line(1, 6, 75, 6, 'table-score-track'),
+    line(1, 6, position(score), 6, 'table-score-model'),
+    line(position(human.hgate), 1, position(human.hgate), 11, 'table-score-human'));
+  return bar;
+}
+
+function resultRow(row, rank, isHuman = false) {
+  const tr = node('tr', isHuman ? 'human-reference' : '');
+  tr.classList.toggle('ruler-linked', row === selectedRow);
+  for (const {key, format} of filteredColumns) {
+    const td = node('td', format ? 'numeric' : 'column-' + key);
+    if (key === 'rank') td.textContent = isHuman ? '—' : rank;
+    else if (key === 'model') td.textContent = isHuman ? 'Human experts' : row.model;
+    else if (key === 'mode') {
+      td.textContent = row.mode || '—';
+      if (row.setting) td.append(node('small', 'ranking-setting', row.setting));
     } else if (format) {
-      td.classList.add('numeric', key);
       td.textContent = display(row[key], format, row);
-    } else {
-      td.textContent = row[key];
-    }
-    td.classList.toggle('sorted', key === state.key);
+      if (key === 'hgate' && !isHuman && row.hgate != null) {
+        const group = node('span', 'ranking-score', td.textContent);
+        group.append(scoreBar(row.hgate));
+        td.replaceChildren(group);
+      }
+    } else td.textContent = row[key] || '—';
     tr.append(td);
-  });
+  }
+  rowElements.set(row, tr);
   return tr;
 }
 
-function render() {
-  filtered = selectRows();
-  const number = Number(pageSize.value);
-  const pages = Math.max(1, Math.ceil(filtered.length / number));
+function renderTable() {
+  const size = Number(pageSize.value);
+  const pages = Math.max(1, Math.ceil(filtered.length / size));
   state.page = Math.min(pages, state.page);
-  const start = (state.page - 1) * number;
-  const rows = filtered.slice(start, start + number).map((row, index) => resultRow(row, index + start + 1));
-  sortHeaders.forEach((th, key) => {
-    if (key === state.key) th.setAttribute('aria-sort', state.direction === 'asc' ? 'ascending' : 'descending');
-    else th.removeAttribute('aria-sort');
-  });
+  const start = (state.page - 1) * size;
+  rowElements = new Map();
+  const rows = filtered.slice(start, start + size).map((row, index) => resultRow(row, index + start + 1));
   if (!rows.length) {
     const row = node('tr');
-    const cell = node('td', 'no-results', 'No models match these filters.');
-    cell.colSpan = columns.length;
+    const cell = node('td', 'empty', 'No models match these filters.');
+    cell.colSpan = filteredColumns.length;
     row.append(cell);
     rows.push(row);
   }
-  byId('board-body').replaceChildren(...rows);
-  byId('board-summary').textContent = integer.format(filtered.length) +
-    (filtered.length === 1 ? ' result' : ' results') + ' · ' + (gpu.value || 'All GPUs');
+  body.replaceChildren(resultRow(human, 0, true), ...rows);
   byId('page-position').textContent = state.page + ' / ' + pages;
   previous.disabled = state.page <= 1;
   next.disabled = state.page >= pages;
-  download.disabled = !filtered.length;
+}
+
+function highlight(row) {
+  rowElements.get(selectedRow)?.classList.remove('ruler-linked');
+  selectedRow = row && !row.mode ? human : row;
+  const index = filtered.indexOf(selectedRow);
+  if (index >= 0 && !rowElements.has(selectedRow)) {
+    state.page = Math.floor(index / Number(pageSize.value)) + 1;
+    tableScroll.scrollTop = 0;
+    renderTable();
+  }
+  rowElements.get(selectedRow)?.classList.add('ruler-linked');
+}
+
+function render({updateRuler = true} = {}) {
+  filtered = selectRows();
+  renderHeaders();
+  for (const [key, th] of sortHeaders) {
+    if (key === state.key) th.setAttribute('aria-sort', state.direction === 'asc' ? 'ascending' : 'descending');
+    else th.removeAttribute('aria-sort');
+  }
+  for (const [value, control] of gpuControls) control.setAttribute('aria-pressed', String(value === state.gpu));
+  byId('reset').hidden = state.gpu === initial.gpu && !search.value.trim() && !family.value && !mode.value;
+  const count = integer.format(filtered.length) + (filtered.length === 1 ? ' result' : ' results');
+  byId('board-summary').textContent = count;
+  download.setAttribute('aria-disabled', String(filtered.length === 0));
+  if (filtered.length) download.href = '#board-summary';
+  else download.removeAttribute('href');
+  renderTable();
+  if (!updateRuler) return;
+  const configurations = filtered.length === 1 ? ' model configuration' : ' model configurations';
+  byId('gap-context').textContent = integer.format(filtered.length) + configurations + (state.gpu ? ' on ' + state.gpu : ' across all GPUs');
+  const best = filtered.reduce((top, row) => Math.max(top, row.hgate), 0);
+  byId('gap-plot').setAttribute('aria-label', filtered.length
+    ? 'The leading filtered model reaches ' + best.toFixed(1) + ' H-GATE compared with ' + human.hgate.toFixed(1) + ' for human experts.'
+    : 'The human reference is ' + human.hgate.toFixed(1) + ' H-GATE. No models match the selected filters.');
+  stopRuler?.();
+  stopRuler = mountRuler(chart, filtered, human, highlight);
 }
 
 function reset() {
   search.value = '';
-  gpu.value = 'H200';
   family.value = '';
   mode.value = '';
   pageSize.value = '15';
-  Object.assign(state, {key: 'hgate', direction: 'desc', page: 1});
+  Object.assign(state, initial);
   render();
 }
 
-function exportCSV() {
+function exportCSV(event) {
+  if (!filtered.length) return;
   const escape = (value) => '"' + String(value ?? '').replaceAll('"', '""') + '"';
+  const fields = ['model', 'family', 'gpu', 'mode', 'setting', 'hgate', 'acc', 'accS', 'accHuman', 'time', 'p95', 'source'];
   const header = ['Model', 'Family', 'GPU', 'Inference mode', 'Setting', 'H-GATE',
     'Acc (%)', 'Acc-S (%)', 'Acc@Human (%)', 'Mean (s)', 'P95 (s)', 'Source'];
-  const rows = filtered.map((r) => [r.model, r.family, r.gpu, r.mode, r.setting,
-    r.hgate, r.acc, r.accS, r.accHuman, r.time, r.p95, r.source]);
+  const rows = filtered.map((row) => fields.map((key) => row[key]));
   const csv = [header, ...rows].map((row) => row.map(escape).join(',')).join('\r\n');
-  const url = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8;'}));
-  const link = node('a');
-  link.href = url;
-  link.download = 'screenspot-efficiency-results.csv';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (csvURL) URL.revokeObjectURL(csvURL);
+  csvURL = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8;'}));
+  event.currentTarget.href = csvURL;
 }
 
 try {
   const result = await data('leaderboard');
   source = result.results;
-  byId('human-hgate').textContent = result.human.hgate.toFixed(1);
-  byId('human-acc').textContent = result.human.acc.toFixed(1) + '%';
-  byId('human-time').textContent = second(result.human.time);
-  selectOptions(gpu, result.gpus, 'All GPUs');
-  selectOptions(family, [...new Set(source.map((row) => row.family))].sort(), 'All families');
-  selectOptions(mode, [...new Set(source.map((row) => row.mode))], 'All modes');
-  renderHeaders();
-  reset();
-  [search, gpu, family, mode, pageSize].forEach((control) => {
-    control.addEventListener(control === search ? 'input' : 'change', () => {
+  human = result.human;
+  for (const value of [...result.gpus, '']) {
+    const button = node('button', 'text-control', value || 'All');
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      state.gpu = value;
       state.page = 1;
       render();
     });
-  });
+    byId('gpu-switch').append(button);
+    gpuControls.set(value, button);
+  }
+  selectOptions(family, [...new Set(source.map((row) => row.family))].sort(), 'All model families');
+  selectOptions(mode, [...new Set(source.map((row) => row.mode))], 'All inference modes');
+  reset();
+  for (const control of [search, family, mode]) {
+    control.addEventListener(control === search ? 'input' : 'change', () => { state.page = 1; render(); });
+  }
+  pageSize.addEventListener('change', () => { state.page = 1; renderTable(); });
   byId('board-filters').addEventListener('submit', (event) => event.preventDefault());
-  byId('board-filters').addEventListener('reset', (event) => {
-    event.preventDefault();
-    reset();
-  });
-  previous.addEventListener('click', () => { state.page -= 1; render(); });
-  next.addEventListener('click', () => { state.page += 1; render(); });
+  byId('board-filters').addEventListener('reset', (event) => { event.preventDefault(); reset(); });
+  previous.addEventListener('click', () => { state.page -= 1; renderTable(); });
+  next.addEventListener('click', () => { state.page += 1; renderTable(); });
   download.addEventListener('click', exportCSV);
 } catch (error) {
   console.error(error);
