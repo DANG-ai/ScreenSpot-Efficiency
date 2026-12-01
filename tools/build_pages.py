@@ -7,7 +7,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 SITE_URL = 'https://dang-ai.github.io/ScreenSpot-Efficiency/'
-SITE_REVISION = '?v=t07-contact'
+SITE_REVISION = '?v=t08-leaderboards'
 FILM_REVISION = '?v=t06-wide'
 BENCHMARK_LEAD = (
     'ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks '
@@ -20,9 +20,15 @@ PROJECT_RESOURCES = {
 }
 NAV = (
     ('benchmark', 'Benchmark', 'Task taxonomy, application domains, platforms, and UI languages.'),
-    ('leaderboard', 'Leaderboard', 'H-GATE, accuracy, and latency on ScreenSpot-Efficiency across seven GPU types.'),
+    ('leaderboard', 'Leaderboard', 'H-GATE, Acc@Human, and latency on ScreenSpot-Efficiency and four other benchmarks.'),
     ('analysis', 'Analysis', 'How reasoning, zooming, visual-token budgets, and hardware change efficiency.'),
     ('samples', 'Samples', 'Screen recordings with their instructions and valid action windows.'),
+)
+COMPARISON_BENCHMARKS = (
+    ('screenspot-pro', 'ScreenSpot-Pro'),
+    ('screenspot-v2', 'ScreenSpot-v2'),
+    ('osworld-g', 'OSWorld-G'),
+    ('visualwebbench', 'VisualWebBench'),
 )
 
 
@@ -209,12 +215,63 @@ def benchmark():
 </section>'''
 
 
-def leaderboard():
-    return '''<section class="page-heading shell">
-  <h1>ScreenSpot-Efficiency Leaderboard</h1>
-  <p class="page-subtitle">Ranked by H-GATE. Latency depends on hardware, so compare configurations within one GPU.</p>
+def comparison_description(name):
+    return f'Human-referenced efficiency results on {name}, using the expert completion times annotated in this work.'
+
+
+def other_benchmarks():
+    cards = []
+    for slug, name in COMPARISON_BENCHMARKS:
+        board = json.loads((SITE / f'data/leaderboard-{slug}.json').read_text())
+        best = min((row for row in board['results'] if row['gpu'] == 'H200'),
+                   key=lambda row: (-row['hgate'], row['model'].casefold()))
+        comparison = []
+        for label, score, kind in [('Human experts', board['human']['hgate'], 'human'),
+                                   ('Best model', best['hgate'], 'model')]:
+            comparison.append(
+                f'<span class="benchmark-score-label">{label}</span>'
+                f'<span class="benchmark-score-track" aria-hidden="true">'
+                f'<span class="benchmark-score-fill {kind}" style="--score:{score}%"></span></span>'
+                f'<span class="benchmark-score-value {kind}">{score:.1f}</span>'
+            )
+        cards.append(f'''<a class="benchmark-ranking-card" href="{slug}/">
+      <h3>{name}</h3>
+      <div class="benchmark-score-comparison" role="group" aria-label="H-GATE on H200, from 0 to 100">
+        {''.join(comparison)}
+      </div>
+      <p class="benchmark-best-model">{escape(best['model'])}</p>
+      <span class="benchmark-ranking-link">View leaderboard →</span>
+    </a>''')
+    card_links = '\n    '.join(cards)
+    return f'''<section class="shell other-benchmarks" id="other-benchmarks" aria-labelledby="other-benchmarks-heading">
+  <h2 id="other-benchmarks-heading">Other benchmarks</h2>
+  <p>Every task in these four benchmarks is also annotated with human expert completion times, so the same metrics apply.</p>
+  <div class="other-benchmarks-grid">
+    {card_links}
+  </div>
+</section>'''
+
+
+def leaderboard(name=NAME, slug=''):
+    board = f'leaderboard-{slug}' if slug else 'leaderboard'
+    filename = f'{slug or "screenspot-efficiency"}-results.csv'
+    intro = 'Ranked by H-GATE. Latency depends on hardware, so compare configurations within one GPU.'
+    top_link = ''
+    below_subtitle = '<p class="ranking-section-link"><a href="#other-benchmarks">Results on four other benchmarks ↓</a></p>'
+    if slug:
+        intro = comparison_description(name)
+        top_link = f'  <p class="ranking-back"><a href="../">← {NAME} Leaderboard</a></p>\n'
+        links = []
+        for option, label in COMPARISON_BENCHMARKS:
+            current = ' aria-current="page"' if option == slug else ''
+            links.append(f'<a href="../{option}/"{current}>{label}</a>')
+        below_subtitle = f'<nav class="ranking-benchmark-nav" aria-label="Other benchmarks">{"".join(links)}</nav>'
+    return f'''<section class="page-heading shell">
+{top_link}  <h1>{name} Leaderboard</h1>
+  <p class="page-subtitle">{intro}</p>
+  {below_subtitle}
 </section>
-<section class="shell results-board" aria-label="ScreenSpot-Efficiency results">
+<section class="shell results-board" data-board="{board}" aria-label="{name} results">
   <form id="board-filters" class="ranking-filters">
     <div id="gpu-switch" class="text-switch" role="group" aria-label="GPU"></div>
     <div class="ranking-filter-row">
@@ -225,13 +282,13 @@ def leaderboard():
       </div>
       <div class="ranking-tools"><p id="board-summary" aria-live="polite"></p>
         <button class="text-control" id="reset" type="reset" hidden>Reset</button>
-        <a id="export" download="screenspot-efficiency-results.csv">Download CSV</a>
+        <a id="export" download="{filename}">Download CSV</a>
       </div>
     </div>
   </form>
   <div class="ranking-table-scroll" tabindex="0" role="region" aria-label="Scrollable leaderboard">
     <table class="ranking-table">
-      <caption class="sr-only">ScreenSpot-Efficiency results by model, GPU and inference setting</caption>
+      <caption class="sr-only">{name} results by model, GPU and inference setting</caption>
       <thead id="board-header"><tr id="board-head"></tr></thead>
       <tbody id="board-body"></tbody>
     </table>
@@ -245,12 +302,11 @@ def leaderboard():
   <section class="ranking-definitions" aria-label="Metric definitions">
     <dl>
       <div><dt>H-GATE</dt><dd>Efficiency on a 0–100 scale. Combines correctness and latency relative to each task’s expert time, including failed attempts.</dd></div>
-      <div><dt>Acc / Acc-S</dt><dd>Full spatiotemporal accuracy / accuracy based on spatial localization alone, in percent.</dd></div>
       <div><dt>Acc@Human</dt><dd>Percentage of all tasks completed correctly within their expert reference time.</dd></div>
       <div><dt>Mean / P95</dt><dd>Mean and 95th-percentile grounding latency in seconds over all attempts.</dd></div>
     </dl>
   </section>
-</section>'''
+</section>{other_benchmarks() if not slug else ''}'''
 
 
 def analysis():
@@ -386,16 +442,18 @@ def samples():
 </section>'''
 
 
-def page(route, title, content):
-    root = './' if route == '' else '../'
+def page(route, title, content, description=BENCHMARK_LEAD):
+    root = '../' * (route.count('/') + 1) if route else './'
+    section = route.split('/')[0]
+    description = escape(description, quote=True)
     current_page = ' aria-current="page"'
     links = ''.join(
-        f'<a href="{root}{slug}/"{current_page if slug == route else ""}>{label}</a>'
+        f'<a href="{root}{slug}/"{current_page if slug == section else ""}>{label}</a>'
         for slug, label, _ in NAV
     )
     script = {
         '': 'home.js', 'benchmark': 'benchmark.js', 'leaderboard': 'leaderboard.js', 'analysis': 'analysis.js', 'samples': 'samples.js',
-    }.get(route)
+    }.get(section)
     asset_version = SITE_REVISION
     javascript = f'  <script type="module" src="{root}assets/{script}{asset_version}"></script>\n' if script else ''
     full_title = f'{title} · {NAME}'
@@ -414,10 +472,10 @@ def page(route, title, content):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="{BENCHMARK_LEAD}">
+  <meta name="description" content="{description}">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="{full_title}">
-  <meta property="og:description" content="{BENCHMARK_LEAD}">
+  <meta property="og:description" content="{description}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{page_url}">
   <meta property="og:image" content="{SITE_URL}assets/social-preview.png{FILM_REVISION}">
@@ -459,6 +517,11 @@ def main():
     for route, title, content in entries:
         (SITE / route).mkdir(parents=True, exist_ok=True)
         (SITE / route / 'index.html').write_text(page(route, title, content()), encoding='utf-8')
+    for slug, name in COMPARISON_BENCHMARKS:
+        route = f'leaderboard/{slug}'
+        (SITE / route).mkdir(parents=True, exist_ok=True)
+        markup = page(route, f'{name} Leaderboard', leaderboard(name, slug), comparison_description(name))
+        (SITE / route / 'index.html').write_text(markup, encoding='utf-8')
     (SITE / '.nojekyll').touch()
 
 

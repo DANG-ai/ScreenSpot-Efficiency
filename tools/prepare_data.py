@@ -16,6 +16,12 @@ GPUS = {
     'c550': 'MetaX C550',
 }
 NUMERIC_FIELDS = ('accS', 'acc', 'accHuman', 'time', 'p95', 'hgate')
+COMPARISON_FIELDS = NUMERIC_FIELDS[2:]
+D_TABLES = {
+    'screenspot': ('leaderboard', 'screenspot-pro', 'screenspot-v2'),
+    'osworldg': ('osworld-g',),
+    'visualweb': ('visualwebbench',),
+}
 
 
 def clean(text):
@@ -44,31 +50,63 @@ def values(cells):
     return dict(zip(NUMERIC_FIELDS, map(number, cells), strict=True))
 
 
-def leaderboard(tables):
-    results = []
-    human = None
-    base_families = {}
+def appendix_d_boards(tables):
+    boards = {
+        name: {'gpus': list(GPUS.values()), 'human': None, 'results': []}
+        for names in D_TABLES.values() for name in names
+    }
     for key, gpu in GPUS.items():
-        file = tables / f'tab_D_{key}_screenspot.tex'
-        for row in table_rows(file):
-            if len(row) != 18 or not re.fullmatch(r'(?:\d[\d.,]*|—|--|-)', row[2]):
-                continue
-            family_text, variant = row[:2]
-            if family_text == 'Human':
-                reference = values(row[2:8])
-                assert human is None or human == reference
-                human = reference
-                continue
-            if family_text:
-                family = family_text
-            name = f'{family}-{variant}'
-            assert not any(r['gpu'] == gpu and r['model'] == name for r in results), name
-            base_families[name] = family
-            results.append({
-                'gpu': gpu, 'family': family, 'model': name,
-                'mode': 'Thinking / reasoned action' if variant.endswith('-T') else 'Default',
-                'setting': '', 'source': 'Appendix D', **values(row[2:8]),
-            })
+        for suffix, names in D_TABLES.items():
+            stem = f'tab_D_{key}_{suffix}'
+            parts = [tables / f'{stem}.tex', *sorted(tables.glob(f'{stem}_part*.tex'))]
+            # Every comparison group starts with one accuracy column that the board omits.
+            column_count = 2 + sum(6 if name == 'leaderboard' else 5 for name in names)
+            models = set()
+            for file in parts:
+                family = None
+                saw_reference = False
+                for row in table_rows(file):
+                    if len(row) != column_count or not re.fullmatch(r'(?:\d[\d.,]*|—|--|-)', row[2]):
+                        continue
+                    family_text, variant = row[:2]
+                    index = 2
+                    metrics = {}
+                    for name in names:
+                        if name == 'leaderboard':
+                            metrics[name] = values(row[index:index + 6])
+                            index += 6
+                        else:
+                            cells = row[index + 1:index + 5]
+                            metrics[name] = dict(zip(COMPARISON_FIELDS, map(number, cells), strict=True))
+                            index += 5
+                    if family_text == 'Human':
+                        for name, reference in metrics.items():
+                            assert boards[name]['human'] in (None, reference), (name, file)
+                            boards[name]['human'] = reference
+                        saw_reference = True
+                        continue
+                    family = family_text or family
+                    assert family, (file, variant)
+                    model = f'{family}-{variant}'
+                    assert model not in models, (file, model)
+                    models.add(model)
+                    shared = {
+                        'gpu': gpu, 'family': family, 'model': model,
+                        'mode': 'Thinking / reasoned action' if variant.endswith('-T') else 'Default',
+                        'setting': '', 'source': 'Appendix D',
+                    }
+                    for name, row_values in metrics.items():
+                        assert row_values['hgate'] is not None, (name, file, model)
+                        boards[name]['results'].append({**shared, **row_values})
+                assert saw_reference, file
+            assert models, (gpu, suffix)
+    return boards
+
+
+def extend_ss_e(tables, board):
+    results = board['results']
+    human = board['human']
+    base_families = {row['model']: row['family'] for row in results}
 
     for filename, mode, mode_column, metric_start in [
         ('tab_F2_zoom.tex', 'Zoom-in', 1, 2),
@@ -100,7 +138,6 @@ def leaderboard(tables):
     top = max(main, key=lambda row: row['hgate'])
     assert top['model'] == 'Qwen3.5-397B-A17B' and top['hgate'] == 43
     assert all(r['hgate'] is not None for r in results)
-    return {'gpus': list(GPUS.values()), 'human': human, 'results': results}
 
 
 def analysis_tables(tables):
@@ -173,9 +210,12 @@ def main():
     args = parser.parse_args()
     output = Path(__file__).resolve().parents[1] / 'docs/data'
     tables = args.paper / 'tab/appendix'
-    board = leaderboard(tables)
+    boards = appendix_d_boards(tables)
+    board = boards.pop('leaderboard')
+    extend_ss_e(tables, board)
     data = {'leaderboard': board, 'benchmark': taxonomy(tables, args.dataset),
             'analysis': analysis_tables(tables.parent)}
+    data.update((f'leaderboard-{name}', results) for name, results in boards.items())
     for name, content in data.items():
         (output / f'{name}.json').write_text(json.dumps(content, ensure_ascii=False, indent=2) + '\n')
     print('Exported ranking rows by GPU:', dict(collections.Counter(row['gpu'] for row in board['results'])))

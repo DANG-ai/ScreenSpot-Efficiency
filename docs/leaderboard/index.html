@@ -15,8 +15,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>Leaderboard · ScreenSpot-Efficiency</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../assets/site.css?v=t07-contact">
-  <script type="module" src="../assets/leaderboard.js?v=t07-contact"></script>
+  <link rel="stylesheet" href="../assets/site.css?v=t08-leaderboards">
+  <script type="module" src="../assets/leaderboard.js?v=t08-leaderboards"></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
@@ -29,8 +29,9 @@
 <main id="main" tabindex="-1"><section class="page-heading shell">
   <h1>ScreenSpot-Efficiency Leaderboard</h1>
   <p class="page-subtitle">Ranked by H-GATE. Latency depends on hardware, so compare configurations within one GPU.</p>
+  <p class="ranking-section-link"><a href="#other-benchmarks">Results on four other benchmarks ↓</a></p>
 </section>
-<section class="shell results-board" aria-label="ScreenSpot-Efficiency results">
+<section class="shell results-board" data-board="leaderboard" aria-label="ScreenSpot-Efficiency results">
   <form id="board-filters" class="ranking-filters">
     <div id="gpu-switch" class="text-switch" role="group" aria-label="GPU"></div>
     <div class="ranking-filter-row">
@@ -61,11 +62,47 @@
   <section class="ranking-definitions" aria-label="Metric definitions">
     <dl>
       <div><dt>H-GATE</dt><dd>Efficiency on a 0–100 scale. Combines correctness and latency relative to each task’s expert time, including failed attempts.</dd></div>
-      <div><dt>Acc / Acc-S</dt><dd>Full spatiotemporal accuracy / accuracy based on spatial localization alone, in percent.</dd></div>
       <div><dt>Acc@Human</dt><dd>Percentage of all tasks completed correctly within their expert reference time.</dd></div>
       <div><dt>Mean / P95</dt><dd>Mean and 95th-percentile grounding latency in seconds over all attempts.</dd></div>
     </dl>
   </section>
+</section><section class="shell other-benchmarks" id="other-benchmarks" aria-labelledby="other-benchmarks-heading">
+  <h2 id="other-benchmarks-heading">Other benchmarks</h2>
+  <p>Every task in these four benchmarks is also annotated with human expert completion times, so the same metrics apply.</p>
+  <div class="other-benchmarks-grid">
+    <a class="benchmark-ranking-card" href="screenspot-pro/">
+      <h3>ScreenSpot-Pro</h3>
+      <div class="benchmark-score-comparison" role="group" aria-label="H-GATE on H200, from 0 to 100">
+        <span class="benchmark-score-label">Human experts</span><span class="benchmark-score-track" aria-hidden="true"><span class="benchmark-score-fill human" style="--score:66.2%"></span></span><span class="benchmark-score-value human">66.2</span><span class="benchmark-score-label">Best model</span><span class="benchmark-score-track" aria-hidden="true"><span class="benchmark-score-fill model" style="--score:60.3%"></span></span><span class="benchmark-score-value model">60.3</span>
+      </div>
+      <p class="benchmark-best-model">GUI-Owl-1.5-4B</p>
+      <span class="benchmark-ranking-link">View leaderboard →</span>
+    </a>
+    <a class="benchmark-ranking-card" href="screenspot-v2/">
+      <h3>ScreenSpot-v2</h3>
+      <div class="benchmark-score-comparison" role="group" aria-label="H-GATE on H200, from 0 to 100">
+        <span class="benchmark-score-label">Human experts</span><span class="benchmark-score-track" aria-hidden="true"><span class="benchmark-score-fill human" style="--score:66.7%"></span></span><span class="benchmark-score-value human">66.7</span><span class="benchmark-score-label">Best model</span><span class="benchmark-score-track" aria-hidden="true"><span class="benchmark-score-fill model" style="--score:79.8%"></span></span><span class="benchmark-score-value model">79.8</span>
+      </div>
+      <p class="benchmark-best-model">UI-Venus-1.5-2B</p>
+      <span class="benchmark-ranking-link">View leaderboard →</span>
+    </a>
+    <a class="benchmark-ranking-card" href="osworld-g/">
+      <h3>OSWorld-G</h3>
+      <div class="benchmark-score-comparison" role="group" aria-label="H-GATE on H200, from 0 to 100">
+        <span class="benchmark-score-label">Human experts</span><span class="benchmark-score-track" aria-hidden="true"><span class="benchmark-score-fill human" style="--score:66.6%"></span></span><span class="benchmark-score-value human">66.6</span><span class="benchmark-score-label">Best model</span><span class="benchmark-score-track" aria-hidden="true"><span class="benchmark-score-fill model" style="--score:69.8%"></span></span><span class="benchmark-score-value model">69.8</span>
+      </div>
+      <p class="benchmark-best-model">UI-Venus-1.5-30B-A3B</p>
+      <span class="benchmark-ranking-link">View leaderboard →</span>
+    </a>
+    <a class="benchmark-ranking-card" href="visualwebbench/">
+      <h3>VisualWebBench</h3>
+      <div class="benchmark-score-comparison" role="group" aria-label="H-GATE on H200, from 0 to 100">
+        <span class="benchmark-score-label">Human experts</span><span class="benchmark-score-track" aria-hidden="true"><span class="benchmark-score-fill human" style="--score:66.7%"></span></span><span class="benchmark-score-value human">66.7</span><span class="benchmark-score-label">Best model</span><span class="benchmark-score-track" aria-hidden="true"><span class="benchmark-score-fill model" style="--score:83.9%"></span></span><span class="benchmark-score-value model">83.9</span>
+      </div>
+      <p class="benchmark-best-model">UI-Venus-1.5-2B</p>
+      <span class="benchmark-ranking-link">View leaderboard →</span>
+    </a>
+  </div>
 </section></main>
 <footer class="site-footer">
   <div class="shell footer-inner">

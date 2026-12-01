@@ -5,8 +5,6 @@ const columns = [
   {key: 'rank', label: '#'},
   {key: 'model', label: 'Model', sort: 'asc'},
   {key: 'hgate', label: 'H-GATE', sort: 'desc', format: 'points'},
-  {key: 'acc', label: 'Acc (%)', sort: 'desc', format: '%'},
-  {key: 'accS', label: 'Acc-S (%)', sort: 'desc', format: '%'},
   {key: 'accHuman', label: 'Acc@Human (%)', sort: 'desc', format: '%'},
   {key: 'time', label: 'Mean (s)', sort: 'asc', format: 's'},
   {key: 'p95', label: 'P95 (s)', sort: 'asc', format: 's'},
@@ -185,10 +183,13 @@ function reset() {
 function exportCSV(event) {
   if (!filtered.length) return;
   const escape = (value) => '"' + String(value ?? '').replaceAll('"', '""') + '"';
-  const fields = ['model', 'family', 'gpu', 'mode', 'setting', 'hgate', 'acc', 'accS', 'accHuman', 'time', 'p95', 'source'];
-  const header = ['Model', 'Family', 'GPU', 'Inference mode', 'Setting', 'H-GATE',
-    'Acc (%)', 'Acc-S (%)', 'Acc@Human (%)', 'Mean (s)', 'P95 (s)', 'Source'];
-  const rows = filtered.map((row) => fields.map((key) => row[key]));
+  const header = filteredColumns.map(({label}) => label);
+  const rows = filtered.map((row, index) => filteredColumns.map(({key, format}) => {
+    if (key === 'rank') return index + 1;
+    if (key === 'mode') return [row.mode, row.setting].filter(Boolean).join(' ');
+    if (format && row[key] != null) return display(row[key], format, row);
+    return row[key];
+  }));
   const csv = [header, ...rows].map((row) => row.map(escape).join(',')).join('\r\n');
   if (csvURL) URL.revokeObjectURL(csvURL);
   csvURL = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8;'}));
@@ -196,7 +197,7 @@ function exportCSV(event) {
 }
 
 try {
-  const result = await data('leaderboard');
+  const result = await data(body.closest('[data-board]').dataset.board);
   source = result.results;
   human = result.human;
   for (const value of [...result.gpus, '']) {

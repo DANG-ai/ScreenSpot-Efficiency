@@ -7,6 +7,10 @@ Project website for *Time to Ground: Can GUI Grounding Match Human Efficiency?* 
 
 GitHub Pages serves `docs/` from `main`. The site has no front-end build dependencies.
 
+## Leaderboards
+
+The main leaderboard shows ScreenSpot-Efficiency. Its Other benchmarks section links to ScreenSpot-Pro, ScreenSpot-v2, OSWorld-G, and VisualWebBench. All five rank models by H-GATE by default and report Acc@Human, mean latency, and P95. The four comparison boards use Appendix D results. ScreenSpot-Efficiency also includes the reported zoom and visual-token budget configurations.
+
 ## Preview and regeneration
 
 Serve `docs/` with a local static server that supports byte ranges for seeking. Run `python3 tools/build_pages.py` to regenerate the five HTML pages.

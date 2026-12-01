@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Human-referenced efficiency results on OSWorld-G, using the expert completion times annotated in this work.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="OSWorld-G Leaderboard · ScreenSpot-Efficiency">
+  <meta property="og:description" content="Human-referenced efficiency results on OSWorld-G, using the expert completion times annotated in this work.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dang-ai.github.io/ScreenSpot-Efficiency/leaderboard/osworld-g/">
+  <meta property="og:image" content="https://dang-ai.github.io/ScreenSpot-Efficiency/assets/social-preview.png?v=t06-wide">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>OSWorld-G Leaderboard · ScreenSpot-Efficiency</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css?v=t08-leaderboards">
+  <script type="module" src="../../assets/leaderboard.js?v=t08-leaderboards"></script>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="wordmark" href="../../" aria-label="ScreenSpot-Efficiency home">ScreenSpot-Efficiency</a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="../../benchmark/">Benchmark</a><a href="../../leaderboard/" aria-current="page">Leaderboard</a><a href="../../analysis/">Analysis</a><a href="../../samples/">Samples</a></nav>
+  </div>
+</header>
+<main id="main" tabindex="-1"><section class="page-heading shell">
+  <p class="ranking-back"><a href="../">← ScreenSpot-Efficiency Leaderboard</a></p>
+  <h1>OSWorld-G Leaderboard</h1>
+  <p class="page-subtitle">Human-referenced efficiency results on OSWorld-G, using the expert completion times annotated in this work.</p>
+  <nav class="ranking-benchmark-nav" aria-label="Other benchmarks"><a href="../screenspot-pro/">ScreenSpot-Pro</a><a href="../screenspot-v2/">ScreenSpot-v2</a><a href="../osworld-g/" aria-current="page">OSWorld-G</a><a href="../visualwebbench/">VisualWebBench</a></nav>
+</section>
+<section class="shell results-board" data-board="leaderboard-osworld-g" aria-label="OSWorld-G results">
+  <form id="board-filters" class="ranking-filters">
+    <div id="gpu-switch" class="text-switch" role="group" aria-label="GPU"></div>
+    <div class="ranking-filter-row">
+      <label class="ranking-search"><span class="sr-only">Search models</span><input type="search" id="model-search" placeholder="Search models"></label>
+      <div class="ranking-selectors">
+        <label class="ranking-select"><span class="sr-only">Model family</span><select id="family"></select><span class="ranking-select-width" aria-hidden="true"></span></label>
+        <label class="ranking-select"><span class="sr-only">Inference mode</span><select id="mode"></select><span class="ranking-select-width" aria-hidden="true"></span></label>
+      </div>
+      <div class="ranking-tools"><p id="board-summary" aria-live="polite"></p>
+        <button class="text-control" id="reset" type="reset" hidden>Reset</button>
+        <a id="export" download="osworld-g-results.csv">Download CSV</a>
+      </div>
+    </div>
+  </form>
+  <div class="ranking-table-scroll" tabindex="0" role="region" aria-label="Scrollable leaderboard">
+    <table class="ranking-table">
+      <caption class="sr-only">OSWorld-G results by model, GPU and inference setting</caption>
+      <thead id="board-header"><tr id="board-head"></tr></thead>
+      <tbody id="board-body"></tbody>
+    </table>
+  </div>
+  <div class="ranking-paging">
+    <label>Rows <select id="page-size"><option>25</option><option selected>50</option><option>100</option><option value="all">All</option></select></label>
+    <div><button class="text-control" id="previous" type="button">Previous</button>
+      <span id="page-position" aria-live="polite"></span>
+      <button class="text-control" id="next" type="button">Next</button></div>
+  </div>
+  <section class="ranking-definitions" aria-label="Metric definitions">
+    <dl>
+      <div><dt>H-GATE</dt><dd>Efficiency on a 0–100 scale. Combines correctness and latency relative to each task’s expert time, including failed attempts.</dd></div>
+      <div><dt>Acc@Human</dt><dd>Percentage of all tasks completed correctly within their expert reference time.</dd></div>
+      <div><dt>Mean / P95</dt><dd>Mean and 95th-percentile grounding latency in seconds over all attempts.</dd></div>
+    </dl>
+  </section>
+</section></main>
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div class="footer-institutions"><span class="footer-institution"><img src="../../assets/logos/opendatalab.png" alt="OpenDataLab"></span><span class="footer-institution"><img src="../../assets/logos/sjtu.png" alt="">Shanghai Jiao Tong University</span><span class="footer-institution"><img src="../../assets/logos/tsinghua.png" alt="">Tsinghua University</span></div>
+    <p class="footer-contact">Contact us: <a href="mailto:dangchenhao@pjlab.org.cn">dangchenhao@pjlab.org.cn</a></p>
+  </div>
+</footer>
+</body>
+</html>

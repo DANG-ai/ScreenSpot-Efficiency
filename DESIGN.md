@@ -19,6 +19,6 @@
 | --- | --- |
 | Home | Centered paper title and resource buttons, wide looping film, motivation, benchmark with Figure 2, metric with an H-GATE bar chart, and four linked content previews. |
 | Benchmark | Figures 4 and 3, scenario taxonomy, and domain, platform and language distributions. |
-| Leaderboard | GPU switch, search and filters, sortable model results with the human reference and H-GATE bars, CSV export, and metric definitions. |
+| Leaderboard | Centered 1,000 px board with GPU switch, search, filters, sortable H-GATE, Acc@Human, mean latency, and P95, plus a fixed human reference, CSV export, and metric definitions. Four comparison cards below the main board lead to separate leaderboards with the same table layout. |
 | Analysis | Section navigation, research findings, scatter, paired plots, diagnostics and hardware charts. |
 | Samples | 2× screen recording player, valid-action timeline, sample information and filterable gallery. |
