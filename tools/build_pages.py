@@ -7,7 +7,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
 SITE_URL = 'https://dang-ai.github.io/ScreenSpot-Efficiency/'
-SITE_REVISION = '?v=t08-leaderboards'
+SITE_REVISION = '?v=t08-header'
 FILM_REVISION = '?v=t06-wide'
 BENCHMARK_LEAD = (
     'ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks '
