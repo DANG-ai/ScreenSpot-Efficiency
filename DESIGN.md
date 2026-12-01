@@ -17,7 +17,7 @@
 
 | Page | Structure |
 | --- | --- |
-| Home | Centered paper title and credits, wide looping film, motivation, benchmark with Figure 2, metric with an H-GATE bar chart, and four linked content previews. |
+| Home | Centered paper title and resource buttons, wide looping film, motivation, benchmark with Figure 2, metric with an H-GATE bar chart, and four linked content previews. |
 | Benchmark | Figures 4 and 3, scenario taxonomy, and domain, platform and language distributions. |
 | Leaderboard | GPU switch, search and filters, sortable model results with the human reference and H-GATE bars, CSV export, and metric definitions. |
 | Analysis | Section navigation, research findings, scatter, paired plots, diagnostics and hardware charts. |

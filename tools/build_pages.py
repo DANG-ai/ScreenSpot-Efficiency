@@ -6,9 +6,8 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1] / 'docs'
 NAME = 'ScreenSpot-Efficiency'
-REPO = 'https://github.com/DANG-ai/ScreenSpot-Efficiency'
 SITE_URL = 'https://dang-ai.github.io/ScreenSpot-Efficiency/'
-SITE_REVISION = '?v=t06-round6'
+SITE_REVISION = '?v=t07-contact'
 FILM_REVISION = '?v=t06-wide'
 BENCHMARK_LEAD = (
     'ScreenSpot-Efficiency (SS-E) is a GUI grounding efficiency benchmark of 9,160 tasks '
@@ -27,18 +26,7 @@ NAV = (
 )
 
 
-# Source: cvpr/arxiv_latex/frontpage.tex. Keep author order and affiliation marks.
-AUTHORS = (
-    ('Chenhao Dang', '1,2'), ('Jiahe Song', '1,2'), ('Tonghan Wang', '3'),
-    ('Xiaoce Wang', '3,*'), ('Li Meng', '4,*'), ('Chuang Wang', '1,2'),
-    ('Hengrui Kang', '1,2'), ('Zhutao Lv', '5'), ('Junyan Ye', '5'),
-    ('Conghui He', '2,†'), ('Weijia Li', '3,2,†'),
-)
-AFFILIATIONS = (
-    'Shanghai Jiao Tong University', 'Shanghai Artificial Intelligence Laboratory',
-    'Tsinghua University', 'Sichuan Agricultural University', 'Sun Yat-sen University',
-)
-CONTACTS = ('dangchenhao@pjlab.org.cn', 'liweijia@sz.tsinghua.edu.cn')
+CONTACT_EMAIL = 'dangchenhao@pjlab.org.cn'
 INSTITUTIONS = (
     ('opendatalab', 'OpenDataLab'), ('sjtu', 'Shanghai Jiao Tong University'),
     ('tsinghua', 'Tsinghua University'),
@@ -60,21 +48,6 @@ def project_resource_buttons():
                 f'aria-disabled="true" disabled>{content}</button>'
             )
     return '\n      '.join(buttons)
-
-
-def paper_metadata():
-    authors = ' '.join(f'<span>{name}<sup>{mark}</sup></span>' for name, mark in AUTHORS)
-    affiliations = ' '.join(
-        f'<span><sup>{number}</sup>{name}</span>' for number, name in enumerate(AFFILIATIONS, 1)
-    )
-    return f'''<div class="paper-metadata">
-      <p class="paper-authors">{authors}</p>
-      <p class="paper-affiliations">{affiliations}</p>
-      <p class="paper-notes"><span><sup>*</sup>Equal contribution</span> <span><sup>†</sup>Corresponding authors</span></p>
-      <div class="resource-links" role="group" aria-label="Project resources">
-        {project_resource_buttons()}
-      </div>
-    </div>'''
 
 
 def hgate_comparison():
@@ -128,7 +101,9 @@ def home():
     )
     return f'''<section class="paper-heading shell" aria-labelledby="paper-title">
   <h1 id="paper-title">Time to Ground: <span>Can GUI Grounding Match Human Efficiency?</span></h1>
-  {paper_metadata()}
+  <div class="resource-links" role="group" aria-label="Project resources">
+      {project_resource_buttons()}
+  </div>
 </section>
 <div class="shell film-stage">
   <figure class="film" aria-label="ScreenSpot-Efficiency recordings and credits">
@@ -434,7 +409,6 @@ def page(route, title, content):
         f'{name if key != "opendatalab" else ""}</span>'
         for key, name in INSTITUTIONS
     )
-    contacts = ''.join(f'<a href="mailto:{email}">{email}</a>' for email in CONTACTS)
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -466,7 +440,7 @@ def page(route, title, content):
 <footer class="site-footer">
   <div class="shell footer-inner">
     <div class="footer-institutions">{logos}</div>
-    <div class="footer-links"><a href="{REPO}" aria-label="GitHub website repository">GitHub</a>{contacts}</div>
+    <p class="footer-contact">Contact us: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></p>
   </div>
 </footer>
 </body>
