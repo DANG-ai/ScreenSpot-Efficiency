@@ -43,11 +43,11 @@ def project_resource_buttons():
     buttons = []
     for label, (brand, url) in PROJECT_RESOURCES.items():
         content = (
-            '<svg width="16" height="16" aria-hidden="true">'
-            f'<use href="assets/logos/resources.svg#{brand}"/></svg>{label}'
+            '<svg width="20" height="20" aria-hidden="true">'
+            f'<use href="assets/logos/resource-marks.svg#{brand}"/></svg>{label}'
         )
         if url:
-            buttons.append(f'<a class="resource-button" href="{escape(url, quote=True)}">{content}</a>')
+            buttons.append(f'<a class="resource-button resource-{brand}" href="{escape(url, quote=True)}">{content}</a>')
         else:
             buttons.append(
                 f'<button type="button" class="resource-button" title="Coming soon" '
@@ -454,6 +454,7 @@ def page(route, title, content, description=BENCHMARK_LEAD):
     script = {
         '': 'home.js', 'benchmark': 'benchmark.js', 'leaderboard': 'leaderboard.js', 'analysis': 'analysis.js', 'samples': 'samples.js',
     }.get(section)
+    style_version = SITE_REVISION if route else "?v=resource-colors"
     asset_version = SITE_REVISION
     javascript = f'  <script type="module" src="{root}assets/{script}{asset_version}"></script>\n' if script else ''
     full_title = f'{title} · {NAME}'
@@ -484,7 +485,7 @@ def page(route, title, content, description=BENCHMARK_LEAD):
   <meta name="twitter:card" content="summary_large_image">
   <title>{full_title}</title>
   <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
-{preload}  <link rel="stylesheet" href="{root}assets/site.css{asset_version}">
+{preload}  <link rel="stylesheet" href="{root}assets/site.css{style_version}">
 {javascript}</head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>

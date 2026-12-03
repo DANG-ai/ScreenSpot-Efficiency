@@ -89,19 +89,37 @@ button:disabled { cursor: default; }
 .resource-button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 34px;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
   padding-inline: 14px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--button-border);
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--button-bg);
+  color: var(--button-ink);
   font-size: 14px;
-  font-weight: 520;
+  font-weight: 580;
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
 }
+.resource-arxiv {
+  --button-bg: #fff7f6;
+  --button-border: #e8cdc9;
+  --button-ink: #772925;
+}
+.resource-github {
+  --button-bg: #f4f6f8;
+  --button-border: #d3d9e0;
+  --button-ink: #24292f;
+}
+.resource-huggingface {
+  --button-bg: #fffae9;
+  --button-border: #e8d8a2;
+  --button-ink: #634813;
+}
+.resource-huggingface svg { width: 24px; height: 24px; }
+.resource-button:is(:hover, :focus-visible) { border-color: var(--button-ink); }
 .resource-button[aria-disabled="true"] { border-color: var(--rule); background: var(--wash); color: var(--ink-3); }
 .resource-button svg, .film-toggle svg { fill: currentColor; flex: none; }
 
@@ -215,6 +233,8 @@ button:disabled { cursor: default; }
   .score-row { font-size: 13px; }
 }
 @media (max-width: 559px) {
+  .resource-links { gap: 6px; }
+  .resource-button { padding-inline: 9px; gap: 5px; }
   .explore-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
