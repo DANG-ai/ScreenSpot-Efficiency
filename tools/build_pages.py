@@ -14,9 +14,9 @@ BENCHMARK_LEAD = (
     'from real screen recordings, spanning 36 scenario types across diverse devices.'
 )
 PROJECT_RESOURCES = {
-    'Paper': ('arxiv', None),
-    'Code': ('github', None),
-    'Hugging Face': ('huggingface', None),
+    'Paper': ('arxiv', 'https://arxiv.org/abs/2611.41659v1'),
+    'Code': ('github', 'https://github.com/DANG-ai/ScreenSpot-Efficiency-Code'),
+    'Hugging Face': ('huggingface', 'https://huggingface.co/datasets/DDAI-D/ScreenSpot-Efficiency'),
 }
 NAV = (
     ('benchmark', 'Benchmark', 'Task taxonomy, application domains, platforms, and UI languages.'),
